@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Promotion Suite Phase 2：Early Payout</title>
+<style>
+:root{
+  --paper:#F3F5F7;
+  --card:#FFFFFF;
+  --ink:#12263A;
+  --muted:#5B6B7B;
+  --line:#8796A5;
+  --rule:#D9DFE5;
+  --green:#12805C;
+  --amber:#B87414;
+  --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC","Heiti TC",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.6}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid #1B6FD1;outline-offset:2px}
+
+header{position:relative;z-index:30;background:var(--paper);display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:22px 32px 0;flex-wrap:wrap}
+h1{margin:0;font-size:26px;line-height:1.3;font-weight:800;letter-spacing:.01em}
+.sub{margin:2px 0 0;color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:4px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;padding:10px 18px;font-size:16px;font-weight:600;color:var(--muted);cursor:pointer}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--green)}
+.tab:hover{color:var(--ink)}
+
+.hint{margin:14px 32px 10px;color:var(--muted);font-size:14px}
+.hint kbd{font-family:inherit;background:#fff;border:1px solid var(--rule);border-radius:4px;padding:0 6px;font-size:13px}
+
+/* Flow */
+.flow-wrap{overflow-x:auto;padding:0 32px 8px}
+.flow{position:relative;display:grid;grid-template-columns:150px repeat(9,minmax(112px,1fr));min-width:1300px}
+.band{grid-column:1 / -1;background:var(--card);border-radius:12px;margin:5px 0;border:1px solid var(--rule);z-index:0}
+.lane-label{grid-column:1;z-index:1;display:flex;flex-direction:column;justify-content:center;margin:5px 0;padding:0 12px 0 16px;border-left:5px solid var(--lc);border-radius:12px 0 0 12px}
+.lane-label b{font-size:15px;line-height:1.35}
+.lane-label span{font-size:12px;color:var(--muted);line-height:1.35}
+.node{z-index:2;align-self:center;justify-self:stretch;margin:26px 12px;min-height:54px;padding:8px 8px;background:#fff;border:2px solid var(--lc);border-radius:8px;font-size:15px;font-weight:700;line-height:1.3;text-align:center;cursor:pointer;transition:background .15s,color .15s}
+.node:hover{background:color-mix(in srgb,var(--lc) 12%,#fff)}
+.node[aria-pressed="true"]{background:var(--lc);color:#fff}
+.node.rule{border-style:dashed}
+.node.decision{border-width:3px}
+svg.edges{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+.legend{display:flex;gap:28px;margin:6px 32px 28px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.legend i{display:inline-block;width:34px;height:0;border-top:2px solid var(--line);vertical-align:middle;margin-right:8px}
+.legend i.back{border-top:2px dashed var(--amber)}
+.legend i.rl{border-top:2px dashed #3D4A57;width:22px}
+
+/* Drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,100vw);background:#fff;box-shadow:-12px 0 40px rgba(18,38,58,.22);transform:translateX(104%);transition:transform .22s ease;z-index:20;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.d-head{padding:22px 28px 16px;border-bottom:1px solid var(--rule);position:relative}
+.pill{display:inline-block;padding:2px 12px;border-radius:999px;background:var(--lc);color:#fff;font-size:13px;font-weight:700}
+.d-head h2{margin:10px 40px 2px 0;font-size:26px;line-height:1.3}
+.d-ref{color:var(--muted);font-size:14px}
+.close{position:absolute;top:16px;right:18px;width:40px;height:40px;border:0;border-radius:8px;background:#EEF1F4;font-size:22px;line-height:1;cursor:pointer}
+.close:hover{background:#E1E6EB}
+.d-body{flex:1;overflow-y:auto;padding:18px 28px 28px}
+.d-body h3{margin:20px 0 8px;font-size:16px}
+.d-body h3:first-child{margin-top:0}
+.d-body ul{margin:0;padding:0;list-style:none}
+.d-body li{position:relative;padding:5px 0 5px 20px;font-size:17px}
+.d-body li::before{content:"";position:absolute;left:3px;top:.95em;width:7px;height:7px;border-radius:2px;background:var(--lc)}
+.example{margin:12px 0 0;padding:10px 14px;background:#F3F5F7;border-left:4px solid var(--line);border-radius:0 8px 8px 0;font-size:16px}
+.example b{display:block;font-size:13px;color:var(--muted);margin-bottom:2px}
+.next{margin:16px 0 0;padding:10px 14px;border:1.5px dashed var(--line);border-radius:8px;font-size:16px;color:#33414F}
+.next b{display:inline-block;margin-right:8px;padding:0 8px;border-radius:4px;background:#E4E9EE;font-size:12px}
+.linkbtn{margin-top:18px;padding:10px 16px;border:2px solid var(--green);background:#fff;color:var(--green);font-weight:700;font-size:15px;border-radius:8px;cursor:pointer}
+.linkbtn:hover{background:var(--green);color:#fff}
+.d-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 28px;border-top:1px solid var(--rule);background:#FAFBFC}
+.d-foot button{padding:9px 18px;border:1.5px solid var(--ink);background:#fff;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer}
+.d-foot button:hover:not(:disabled){background:var(--ink);color:#fff}
+.d-foot button:disabled{opacity:.35;cursor:default}
+.d-foot span{color:var(--muted);font-size:14px}
+
+/* Rules view */
+.rules{padding:6px 32px 40px;max-width:1280px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden;margin:6px 0 20px}
+.seg button{padding:10px 22px;border:0;background:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-selected="true"]{background:var(--ink);color:#fff}
+.rtitle{margin:0 0 4px;font-size:22px}
+.rdesc{margin:0 0 16px;color:var(--muted);font-size:15px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+th,td{padding:16px 20px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule);font-size:17px}
+th{background:#E9EEF2;font-size:15px}
+tr:last-child td{border-bottom:0}
+td.scn{width:26%;font-weight:700}
+td ol{margin:0;padding-left:22px}
+td li{padding:2px 0}
+.eg{color:var(--muted);font-size:15px}
+.rnote{margin-top:16px;font-size:15px;color:var(--muted)}
+.rnote button{border:0;background:none;color:#1B5FB8;font-size:15px;text-decoration:underline;cursor:pointer;padding:0}
+.hidden{display:none}
+
+@media (prefers-reduced-motion:reduce){.drawer{transition:none}.node{transition:none}}
+@media (max-width:700px){header,.hint,.flow-wrap,.legend,.rules{padding-left:16px;padding-right:16px}.hint,.legend{margin-left:0;margin-right:0}}
+
+/* Document views (Changelog / Spec.) */
+.doc{padding:10px 32px 56px;max-width:920px}
+.doc h2{margin:6px 0 18px;font-size:26px;line-height:1.3}
+.doc h3{margin:36px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--rule);font-size:21px;line-height:1.35}
+.doc h4{margin:26px 0 8px;font-size:18px;line-height:1.4;padding-left:12px;border-left:5px solid var(--green)}
+.doc p{margin:8px 0;font-size:17px}
+.doc ul,.doc ol{margin:6px 0;padding-left:26px}
+.doc li{padding:3px 0;font-size:17px}
+.doc li>ul,.doc li>ol{margin:4px 0}
+.doc ul>li::marker{color:var(--green)}
+.doc strong{font-weight:800}
+.doc .badge{display:inline-block;margin-right:6px;padding:0 8px;border-radius:4px;background:#E4E9EE;font-size:13px;font-weight:700;color:#33414F}
+.doc p.scn-h{margin-top:18px;margin-bottom:0;padding:10px 14px 0;background:#fff;border:1px solid var(--rule);border-bottom:0;border-radius:8px 8px 0 0}
+.doc p.scn-h+ol{margin:0 0 4px;padding:6px 14px 10px 40px;background:#fff;border:1px solid var(--rule);border-top:0;border-radius:0 0 8px 8px}
+.doc p.scn-t{margin:0 0 4px;padding:6px 14px 12px;background:#fff;border:1px solid var(--rule);border-top:0;border-radius:0 0 8px 8px}
+.doc p.scn-h:not(:has(+ ol)):not(:has(+ p.scn-t)){border-bottom:1px solid var(--rule);border-radius:8px;padding-bottom:10px}
+@media (max-width:700px){.doc{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Promotion Suite Phase 2：Early Payout</h1>
+    <p class="sub">SPEC 4 流程總覽</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label="頁面">
+    <button class="tab" role="tab" id="tab-flow" aria-selected="true" data-view="flow">流程總覽</button>
+    <button class="tab" role="tab" id="tab-rules" aria-selected="false" data-view="rules">結算規則</button>
+    <button class="tab" role="tab" id="tab-changelog" aria-selected="false" data-view="changelog">Changelog</button>
+    <button class="tab" role="tab" id="tab-spec" aria-selected="false" data-view="spec">Spec.</button>
+  </div>
+</header>
+
+<section id="view-flow">
+  <p class="hint">點擊流程圖中的步驟，查看完整說明。說明開啟後，可用 <kbd>←</kbd> <kbd>→</kbd> 切換步驟，<kbd>Esc</kbd> 關閉。</p>
+  <div class="flow-wrap">
+    <div class="flow" id="flow"></div>
+  </div>
+  <div class="legend">
+    <span><i></i>流程方向</span>
+    <span><i class="back"></i>審核退回後重新編輯</span>
+    <span><i class="rl"></i>虛線外框為排除規則</span>
+  </div>
+</section>
+
+<section id="view-rules" class="rules hidden" aria-labelledby="tab-rules">
+  <div class="seg" role="tablist" aria-label="Bet type">
+    <button role="tab" aria-selected="true" data-rule="soccer1x2">Soccer 1X2 2up</button>
+    <button role="tab" aria-selected="false" data-rule="soccerhdp">Soccer HDP 2up</button>
+    <button role="tab" aria-selected="false" data-rule="bball">Basketball MoneyLine 19up</button>
+    <button role="tab" aria-selected="false" data-rule="bballhdp">Basketball HDP 22up</button>
+  </div>
+  <div id="rule-body"></div>
+</section>
+
+<section id="view-changelog" class="doc hidden" aria-labelledby="tab-changelog">
+<h2 class="doc-title">Changelog</h2>
+<ol>
+<li><strong>Confirmed with Operations</strong><ol>
+<li>Basketball MoneyLine 的 Early Payout 觸發條件為領先 19 分</li>
+<li>Basketball HDP Early Payout 為 22up</li>
+<li>需支援手動調整 Early Payout 的門檻條件：<ul>
+<li>Soccer 1X2 Early Payout：1up、3up</li>
+<li>Soccer HDP Early Payout：1up、3up</li>
+<li>Basketball MoneyLine Early Payout：18up、20up</li>
+<li>Basketball HDP Early Payout：21up、23up</li>
+</ul>
+</li>
+<li>Operations 可在 Admin site 手動調整 Early Payout 的條件（例如：將 Basketball MoneyLine 19up 調整成 18up）</li>
+<li>Operations 在 Admin site 啟用 Early Payout 僅支援 by match（無 by league）；Licensee 在 Promotion Suite 選取啟用賽事亦為 by match（可複選）</li>
+<li>針對 Early Payout 風控不需要設定 Max payout，由 Max bet limit per user 進行控管</li>
+<li>Early Payout HDP 盤口跟隨主盤口的主球頭連動：<ul>
+<li>Soccer HDP：主球頭為 ±0.5 則為 ±0.5 2up；主球頭變為 ±0.25 則連動變為 ±0.25 2up</li>
+<li>Basketball HDP：主球頭為 ±7.5 則為 ±7.5 22up；主球頭變為 ±6.5 則連動變為 ±6.5 22up</li>
+</ul>
+</li>
+<li>派彩機制延用現有 Instant Settlement SOP（結算前設有緩衝時間確認賽果，避免 VAR 判決、進球取消或賽果修正）</li>
+<li>當 Early Payout 條件達成時：<ul>
+<li>欄位閃爍提醒 Operations（同現有提醒方式）</li>
+<li>系統記錄並顯示當下的時間與比數供 Operations 確認</li>
+<li>需等待 Operations 確認後，手動執行才可派彩（同現有 Instant Payout 手動確認機制）</li>
+</ul>
+</li>
+</ol>
+</li>
+<li><strong>更新各 Bet Type 結算獲勝條件</strong>：<ul>
+<li>讓分盤（Soccer HDP / Basketball HDP）賽事結束常規獲勝條件修正為「經球頭計算後贏盤」，並明確補足受讓方贏盤判定（含受讓勝出、受讓平局）</li>
+<li>籃球賽事（MoneyLine / HDP）常規結束條件統一規範為「比賽時間結束（含延長賽）」</li>
+</ul>
+</li>
+<li><strong>加水機制細化與疊加規則</strong>：<ul>
+<li>拆分為 Margin（1X2、MoneyLine，單位為 %）與 Spread（HDP，單位為水位點數）</li>
+<li>明訂 Licensee 設定之加水為疊加於 Operations 設定之上</li>
+</ul>
+</li>
+<li><strong>活動建立流程模組化重構（Basic setup 與 Campaign setup）</strong>：<ul>
+<li>Basic setup（共用層）：涵蓋多 Licensee 建立權限、站點 ID 顯示、多語系名稱/Banner/T&amp;C、排序權重（1 至 99）與曝光時間</li>
+<li>Campaign setup（專屬層）：涵蓋 User group（手動/CSV/BI 標籤）、賽事勾選、加水與 Max bet limit</li>
+</ul>
+</li>
+<li><strong>主盤口與 Early Payout 狀態聯動</strong>：<ul>
+<li>當主盤口暫停（Suspend）或關盤（Closed）時，Early Payout 盤口自動同步聯動，主盤口狀態恢復時亦同步恢復</li>
+</ul>
+</li>
+<li><strong>Max bet limit 限額邏輯與 CC 衝突取較低值</strong>：<ul>
+<li>當 Early Payout 的 Max bet limit 與玩家本身或 Licensee 的下注上限（CC）衝突時，系統統一採「取較低者」計算</li>
+<li>限制 Licensee 設定值僅能小於 Operations 設定值，且須為大於 1 之正整數</li>
+</ul>
+</li>
+<li><strong>同 Licensee 賽事排他防重過濾</strong>：<ul>
+<li>系統自動過濾已被該 Licensee 選定、排定或正在進行中的賽事，避免重複建立同一場賽事</li>
+</ul>
+</li>
+<li><strong>Campaign Preview 預覽畫面呈現完整性</strong>：<ul>
+<li>預覽畫面完整呈現 Basic setup 與 Campaign setup 設定內容</li>
+</ul>
+</li>
+<li><strong>已審核 Campaign 變更權限鎖定</strong>：<ul>
+<li>審核通過（Approved）之 Campaign 僅允許修改 External name、排序權重與曝光時間；其餘核心欄位（Licensee、User group、賽事、加水、Max bet limit）全數鎖定不可變動</li>
+</ul>
+</li>
+<li><strong>Report 報表分權設計</strong>：<ul>
+<li>依 Saba、主站、Subsidiary 劃分數據可見範圍</li>
+</ul>
+</li>
+<li><strong>週反水成就系統（VIP Reward）</strong>：<ul>
+<li>Early Payout 注單與派彩全數納入玩家週反水成就系統計算</li>
+</ul>
+</li>
+<li>每一場賽事可各自設置Margin(Spread)和Max Bet Limit per User</li>
+<li>可上傳Banner，有分Desktop和Mobile</li>
+<li>可設置Promotion的排序和曝光時間</li>
+<li><strong>前端平台支援</strong>：<ul>
+<li>支援 Mars（Desktop / Mobile）、Galaxy（Desktop / Mobile）、2.0（Desktop）、Standard（Mobile）</li>
+</ul>
+</li>
+</ol>
+</section>
+
+<section id="view-spec" class="doc hidden" aria-labelledby="tab-spec">
+<h2>Promotion Suite phase 2 - Early Payout</h2>
+<h3>1. 新增Bet type</h3>
+<ul>
+<li>Soccer 1X2 Early Payout 2up</li>
+<li>Soccer HDP Early Payout 2up（主球頭跟隨主盤口連動，例如 ±0.5）</li>
+<li>Basketball MoneyLine Early Payout 19up</li>
+<li>Basketball HDP Early Payout 22up（主球頭跟隨主盤口連動，例如 ±7.5）</li>
+<li>需支援手動調整Early payout的門檻條件<ul>
+<li>Soccer 1X2 Early Payout 1up and 3up</li>
+<li>Soccer HDP Early Payout 1up and 3up</li>
+<li>Basketball MoneyLine Early Payout 18up and 20up</li>
+<li>Basketball HDP Early Payout 21up and 23up</li>
+</ul>
+</li>
+</ul>
+<h3>2. Admin Site｜Saba Operations 後台</h3>
+<ul>
+<li>啟用或停用Early Payout: Operations可選取Prematch賽事，僅支援 by match，無 by league</li>
+<li>Operations可在Admin site手動調整Early payout的門檻條件<br />
+    例如: 將Basketball MoneyLine 19up調整成18up或20up</li>
+<li>Early payout HDP盤口是跟著主盤口的主球頭連動<br />
+    例如: Soccer HDP主盤口的主球頭是±0.5，Early Payout HDP即為±0.5 2up；當Soccer HDP主盤口的主球頭變成±0.25，Early Payout HDP自動連動變成±0.25 2up</li>
+<li>Early payout的Margin(或Spread)會先從主盤帶過來，Operations再決定是否要手動調整<br />
+    例如: 1X2的Margin是5%，而1X2 Early payout 2up初始Margin就是5%, Operations可手動調整至6%</li>
+<li>設定各場次Early payout的Max bet limit per user<br />
+    例如: 在A場次，User可以下在Early payout 1X2的Max bet limit是20美元，而在B場次，User可以下在Early payout 1X2的Max bet limit是10美元，需要考量因不同幣別的匯率，如何設定和呈現Max bet limit</li>
+<li>當 Early Payout 的 Max bet limit 與玩家本身或Licensee的下注上限（CC）衝突時，系統應統一採用取較低者計算</li>
+<li>Early payout不需要有Max payout，因為有Max bet limit per user</li>
+<li>Early payout的貨量，會影響主倉賠率的跳盤</li>
+<li>如果主倉賠率有變動，Early payout賠率會即時一起變動</li>
+<li>當主盤口發生暫停或關盤時， Early Payout 盤口應該自動同步連動，主盤口恢復時也是</li>
+<li>Early payout的Forecast機制和流程與現有一致</li>
+<li>派彩機制延用現有 Instant Settlement SOP</li>
+<li>當Early payout條件達成時：<ul>
+<li>欄位閃爍以提醒Operations （同現有提醒方式）</li>
+<li>記錄並顯示當下的時間與比數供Operations確認</li>
+<li>需等待Operations確認後，手動執行才可派彩（同現有 Instant Payout 手動確認機制）</li>
+</ul>
+</li>
+</ul>
+<h3>3. LAP｜Promotion Suite ( Create Campaign )</h3>
+<h4>3.1 Basic setup - 共用</h4>
+<ul>
+<li>Licensee and User group<ul>
+<li>Saba內部人員 - 可幫一家或多家Main site和Subsidiary創建Campaign</li>
+<li>Main site - 可幫自己和Subsidiary創建Campaign</li>
+<li>Subsidiary - 可幫自己創建Campaign</li>
+<li>要顯示Licensee site ID</li>
+<li>每一間Main site和Subsidiary可以各自設定User group<ul>
+<li>Manually enter</li>
+<li>CSV upload</li>
+<li>Saba BI tag and import</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>Campaign internal name</li>
+<li>Select Languages<ul>
+<li>Campaign External name</li>
+<li>Banner<ul>
+<li>Desktop</li>
+<li>Mobile</li>
+</ul>
+</li>
+<li>T&amp;C</li>
+</ul>
+</li>
+<li>Promotion page<ul>
+<li>Campaign排序權重 - 1 至 99，1排在最前面</li>
+<li>Campaign曝光時間 - Start time to End time</li>
+</ul>
+</li>
+</ul>
+<h4>3.2 Campaign setup - only for Early Payout</h4>
+<ul>
+<li>賽事<ul>
+<li>選取Prematch賽事（僅支援 by match，可複選，無 by league；只能選取被 Operations 啟用 Early Payout 的賽事）</li>
+<li>系統會過濾掉已被該家Licensee選定、排定、正在進行的賽事，避免被選取同一場賽事</li>
+<li>選取賽事後，可以針對每一場賽事設定不同的加水和Max bet limit peruser<ul>
+<li>加水<ul>
+<li>Margin - Soccer 1X2 and Basketball MoneyLine，設定單位為百分比（%），疊加於Operations之上，例如Operations在Admin site設定加5%的Margin，Licensee在Promotion suite設定加1%的Margin，那總共是加6%的Margin</li>
+<li>Spread - Soccer HDP and Basketball HDP，設定單位為水位點數，疊加於Operations之上，例如Operations在Admin site設定加1分水，Licensee在Promotion suite設定加2分水，那總共是加3分水</li>
+</ul>
+</li>
+<li>Max bet limit per user<ul>
+<li>僅能輸入比Operations設定更小的數值，例如Operations設定每一位玩家下注Max bet limit是20美元，Licensee設定每一位玩家下注Max bet limit是15美元</li>
+<li>需考量不同匯率的設定和呈現</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<h4>3.3 Preview Campaign and submit for approval - 共用</h4>
+<ul>
+<li>可以preview Campaign，包含Basic setup和Campaign setup的內容</li>
+<li>若Preview Campaign後沒有問題，則可以送出給Manager審核，狀態變為In-Review</li>
+<li>若Manager審核Campaign不通過，需填寫理由，狀態變為Rejected</li>
+<li>若Campaign rejected後，申請人可以按edit，進行重新編輯，狀態變為draft</li>
+<li>若Campaign審核通過，即會依其條件進行，狀態變為Approved，並且要將賽事通知Licensee(通知方式後續討論)</li>
+<li>Campaign可以被暫停或刪除</li>
+<li>審核過後的Campaign僅External name、排序權重、曝光時間可以修改，其他內容例如Licensee、User group、賽事、加水、Max bet limit都不可變動</li>
+</ul>
+<h4>3.4 Review Campaign report(待確認) only for Early Payout</h4>
+<p>報表的資料可見範圍須依 Saba、主站、Subsidiary權限區隔</p>
+<ul>
+<li>活動名稱、活動期間及活動狀態。</li>
+<li>Licensee、站點、運動、聯賽、賽事及盤口。</li>
+<li>適用會員數及參與會員數。</li>
+<li>適用注單數及投注金額。</li>
+<li>Early Payout 觸發注單數及提前派彩金額。</li>
+<li>最終賽果逆轉所產生的額外派彩成本。</li>
+<li>Turnover、GGR 及Margin。</li>
+<li>Early Payout 資金在比賽結束前的再投注率。</li>
+<li>報表篩選及 CSV 匯出。</li>
+</ul>
+<h3>4. Member Site</h3>
+<h4>4.1 Bet Slip and Statement</h4>
+<ul>
+<li>獲得資格的玩家可以看到主盤口和Early Payout盤口。</li>
+<li>未獲得資格的玩家只能看到主盤口。</li>
+<li>在Early Payout盤口顯示「Early Payout」標籤。</li>
+<li>顯示活動規則、觸發條件及適用限制。</li>
+<li>在 Bet Slip／Bet Confirmation 顯示該投注適用 Early Payout。</li>
+<li>在 Bet Slip 顯示Early payout的Max bet limit</li>
+<li>若玩家已達到Early payout的max bet limit需明確顯示, 避免等到place bet後才下注失敗</li>
+<li>在 My Bets／Bet History 顯示 Early Payout 狀態。</li>
+<li>Early Payout 觸發後即時更新注單結果及派彩狀態。</li>
+<li>Result Popup 顯示進球順序（Goal Sequence）及觸發 Early Payout 的關鍵進球。</li>
+<li>足球賽事新增 Early Payout 專屬比分／結果呈現。</li>
+<li>錯誤、延遲或尚待官方確認時，顯示對應狀態。</li>
+<li>Early Payout的注單和派彩會納入玩家週反水成就系統的計算</li>
+<li>需支援Mars（Desktop／Mobile）, Galaxy（Desktop／Mobile）, 2.0（Desktop）, Standard（Mobile）</li>
+</ul>
+<h4>4.2 以下注單不適用(待確認)</h4>
+<ul>
+<li>Bet Type</li>
+<li>bet type id 9 - Mix Parlay</li>
+<li>bet type id 10 - Outright</li>
+<li>bet type id 29 - System Parlay</li>
+<li>BB+</li>
+<li>Bet slip status</li>
+<li>Multiple single bet</li>
+<li>Parlay Bet / single bet of Via Lucky</li>
+<li>SMP / Cash Out / Saba Coins Betting</li>
+<li>Quick Bet</li>
+<li>Free Bet</li>
+</ul>
+<h3>5. Settlement Site</h3>
+<p>延用現有 Instant Settlement SOP 新增 Early Payout 條件判斷及結算流程</p>
+<ul>
+<li>派彩機制延用現有 Instant Settlement SOP（結算前設有緩衝時間以確認賽果，避免 VAR 判決、進球取消或賽果修正）。</li>
+<li>接收官方比分、比賽狀態及 Match Resumed 訊號。</li>
+<li>判斷注單、賽事、盤口、會員及活動是否符合資格。</li>
+<li>達到設定的領先條件後，等待官方確認及 Match Resumed 訊號。</li>
+<li>需等待 Operations 確認後，手動執行才可派彩（同現有 Instant Payout 手動確認機制）。</li>
+<li>派彩後將注單標記為 Won。</li>
+<li>防止同一注單重複觸發或重複派彩。</li>
+<li>記錄觸發條件、觸發時間、比分、結算結果及失敗原因。</li>
+<li>支援失敗重試、異常監控及人工查詢。</li>
+</ul>
+<h4>5.1 Soccer: 1X2 Early payout 2up</h4>
+<p class="scn-h"><b>情境 - 買主隊贏</b><br />獲勝條件 - </p>
+
+<ol><li>正規比賽時間中，任何時間點主隊領先 2 球（例如 2:0、3:1、4:2）</li><li>正規比賽時間結束，主隊獲勝（例如 1:0、2:1）</li></ol>
+
+<p class="scn-h"><b>情境 - 買和局</b><br />獲勝條件 - </p>
+
+<p class="scn-t">正規比賽時間結束，最終比分雙方平手（例如 0:0、1:1、2:2）</p>
+
+<p class="scn-h"><b>情境 - 買客隊贏</b><br />獲勝條件 - </p>
+
+<ol><li>正規比賽時間中，任何時間點客隊領先 2 球（例如 0:2、1:3、2:4）</li><li>正規比賽時間結束，客隊獲勝（例如 0:1、1:2）</li></ol>
+
+<h4>5.2 Soccer: Handicap Early payout 2up</h4>
+<p>備註: 盤口球頭跟隨主盤口的主球頭連動（例如主球頭為 ±0.5 則為 ±0.5 2up；主球頭變為 ±0.25 則連動變為 ±0.25 2up）</p>
+<p class="scn-h"><b>情境 - 買讓分方贏</b><br />獲勝條件 - </p>
+
+<ol><li>正規比賽時間中，任何時間點讓分方領先 2 球（例如 2:0、3:1、4:2）</li><li>正規比賽時間結束，讓分方經球頭計算後贏盤</li></ol>
+
+<p class="scn-h"><b>情境 - 買受讓方贏</b><br />獲勝條件 - </p>
+
+<ol><li>正規比賽時間中，任何時間點受讓方領先 2 球（例如 0:2、1:3、2:4）</li><li>正規比賽時間結束，受讓方經球頭計算後贏盤（含受讓勝出、受讓平局）</li></ol>
+
+<h4>5.3 Basketball: MoneyLine Early payout 19up</h4>
+<p class="scn-h"><b>情境 - 買主隊贏</b><br />獲勝條件 - </p>
+
+<ol><li>比賽時間中，任何時間點主隊領先 19 分（例如 99:80）</li><li>比賽時間結束（含延長賽），主隊獲勝（例如 90:84）</li></ol>
+
+<p class="scn-h"><b>情境 - 買客隊贏</b><br />獲勝條件 - </p>
+
+<ol><li>比賽時間中，任何時間點客隊領先 19 分（例如 80:99）</li><li>比賽時間結束（含延長賽），客隊獲勝（例如 84:90）</li></ol>
+
+<h4>5.4 Basketball: Handicap Early payout 22up</h4>
+<p>備註: 盤口球頭跟隨主盤口的主球頭連動（例如主球頭為 ±7.5 則為 ±7.5 22up；主球頭變為 ±6.5 則連動變為 ±6.5 22up）</p>
+<p class="scn-h"><b>情境 - 買讓分方贏</b><br />獲勝條件 - </p>
+
+<ol><li>比賽時間中，任何時間讓分方領先 22 分（例如 102:80）</li><li>比賽時間結束（含延長賽），讓分方經球頭計算後贏盤</li></ol>
+
+<p class="scn-h"><b>情境 - 買受讓方贏</b><br />獲勝條件 - </p>
+
+<ol><li>比賽時間中，任何時間受讓方領先 22 分（例如 80:102）</li><li>比賽時間結束（含延長賽），受讓方經球頭計算後贏盤</li></ol>
+
+<h4>5.5 以下注單不適用</h4>
+<ul>
+<li>排除之 Bet Type 與 Bet Slip Status 規範同 4.2 節。</li>
+</ul>
+</section>
+
+<aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="d-title">
+  <div class="d-head">
+    <span class="pill" id="d-pill"></span>
+    <h2 id="d-title"></h2>
+    <div class="d-ref" id="d-ref"></div>
+    <button class="close" id="d-close" aria-label="關閉說明">&times;</button>
+  </div>
+  <div class="d-body" id="d-body"></div>
+  <div class="d-foot">
+    <button id="d-prev">上一步</button>
+    <span id="d-count"></span>
+    <button id="d-next">下一步</button>
+  </div>
+</aside>
+
+<script>
+const LANES = [
+  {id:'ops', name:'Saba Operations', sub:'Admin Site 後台', color:'#3D5A80'},
+  {id:'lap', name:'Saba 內部人員 / 主站 / Subsidiary', sub:'LAP 後台 Promotion Suite', color:'#0E7C7B'},
+  {id:'mgr', name:'Manager', sub:'Campaign 審核', color:'#B87414'},
+  {id:'mem', name:'Member Site', sub:'會員端', color:'#6A55A3'},
+  {id:'set', name:'Settlement Site', sub:'結算', color:'#12805C'},
+  {id:'rep', name:'報表', sub:'Saba / 主站 / Subsidiary', color:'#566573'}
+];
+
+const NODES = [
+  {id:'O0', lane:'ops', col:1, label:'新增 Bet type', ref:'文件章節 1', title:'新增 Bet type',
+   s:[{t:'list', items:['Soccer 1X2 Early Payout 2up','Soccer HDP Early Payout 2up（主球頭跟隨主盤口連動，例如 ±0.5）','Basketball MoneyLine Early Payout 19up','Basketball HDP Early Payout 22up（主球頭跟隨主盤口連動，例如 ±7.5）','需支援手動調整 Early payout 的門檻條件']},
+      {t:'list', h:'可手動調整的門檻', items:['Soccer 1X2 Early Payout 1up and 3up','Soccer HDP Early Payout 1up and 3up','Basketball MoneyLine Early Payout 18up and 20up','Basketball HDP Early Payout 21up and 23up']},
+      {t:'rules', label:'查看四種 Bet type 的結算規則'}]},
+  {id:'O1', lane:'ops', col:2, label:'啟用或停用', ref:'文件章節 2　Admin Site', title:'啟用或停用 Early Payout',
+   s:[{t:'list', items:['啟用或停用 Early Payout','Operations 可選取 Prematch 賽事，僅支援 by match，無 by league']}]},
+  {id:'O2', lane:'ops', col:3, label:'門檻調整', ref:'文件章節 1、2　Admin Site', title:'手動調整 Early Payout 門檻條件',
+   s:[{t:'list', items:['Operations 可在 Admin site 手動調整 Early payout 的門檻條件']},
+      {t:'ex', text:'將 Basketball MoneyLine 19up 調整成 18up 或 20up。'},
+      {t:'list', h:'各 Bet type 的門檻選項（來源：文件章節 1、Changelog 1.3）', items:['Soccer 1X2：1up and 3up','Soccer HDP：1up and 3up','Basketball MoneyLine：18up and 20up','Basketball HDP：21up and 23up']}]},
+  {id:'O3', lane:'ops', col:4, label:'HDP 球頭連動', ref:'文件章節 1、2　Admin Site', title:'HDP 盤口球頭連動',
+   s:[{t:'list', items:['Early payout HDP 盤口是跟著主盤口的主球頭連動','Basketball HDP Early Payout 22up：主球頭跟隨主盤口連動，例如 ±7.5']},
+      {t:'ex', text:'Soccer HDP 主盤口的主球頭是 ±0.5，Early Payout HDP 即為 ±0.5 2up；當 Soccer HDP 主盤口的主球頭變成 ±0.25，Early Payout HDP 自動連動變成 ±0.25 2up。'},
+      {t:'ex', title:'Basketball HDP 範例（文件章節 5.4、Changelog 7）', text:'主球頭為 ±7.5 則為 ±7.5 22up；主球頭變為 ±6.5 則連動變為 ±6.5 22up。'}]},
+  {id:'O4', lane:'ops', col:5, label:'Margin', ref:'文件章節 2　Admin Site', title:'Early Payout 的 Margin 或 Spread',
+   s:[{t:'list', items:['Early payout 的 Margin（或 Spread）會先從主盤帶過來','Operations 再決定是否要手動調整']},
+      {t:'ex', text:'1X2 的 Margin 是 5%，1X2 Early payout 2up 的初始 Margin 就是 5%，Operations 可手動調整至 6%。'}]},
+  {id:'O5', lane:'ops', col:6, label:'Max bet limit', ref:'文件章節 2　Admin Site', title:'Max bet limit per user',
+   s:[{t:'list', items:['設定各場次 Early payout 的 Max bet limit per user','需要考量因不同幣別的匯率，如何設定和呈現 Max bet limit','當 Early Payout 的 Max bet limit 與玩家本身或 Licensee 的下注上限（CC）衝突時，系統應統一採用取較低者計算','Early payout 不需要有 Max payout，因為有 Max bet limit per user']},
+      {t:'ex', text:'A 場次：User 可以下在 Early payout 1X2 的 Max bet limit 是 20 美元。B 場次：Max bet limit 是 10 美元。'}]},
+  {id:'O6', lane:'ops', col:7, label:'賠率連動', ref:'文件章節 2　Admin Site', title:'賠率連動與 Forecast',
+   s:[{t:'list', items:['Early payout 的貨量，會影響主倉賠率的跳盤','如果主倉賠率有變動，Early payout 賠率會即時一起變動','Early payout 的 Forecast 機制和流程與現有一致']}]},
+  {id:'O7', lane:'ops', col:8, label:'開關盤連動', ref:'文件章節 2　Admin Site', title:'開關盤連動',
+   s:[{t:'list', items:['當主盤口發生暫停或關盤時，Early Payout 盤口應該自動同步連動，主盤口恢復時也是']},
+      {t:'note', title:'來源：Changelog 5', text:'主盤口與 Early Payout 狀態聯動：當主盤口暫停（Suspend）或關盤（Closed）時，Early Payout 盤口自動同步聯動，主盤口狀態恢復時亦同步恢復。'}]},
+  {id:'O8', lane:'ops', col:9, label:'條件達成與手動派彩', ref:'文件章節 2　Admin Site', title:'條件達成後的 Operations 處理',
+   s:[{t:'list', items:['派彩機制延用現有 Instant Settlement SOP','當 Early payout 條件達成時：','欄位閃爍以提醒 Operations（同現有提醒方式）','記錄並顯示當下的時間與比數供 Operations 確認','需等待 Operations 確認後，手動執行才可派彩（同現有 Instant Payout 手動確認機制）']}]},
+
+  {id:'L1', lane:'lap', col:1, label:'Basic setup', ref:'文件章節 3.1　Basic setup（共用）', title:'Basic setup（共用）',
+   s:[{t:'list', h:'Licensee and User group', items:['Saba 內部人員：可幫一家或多家 Main site 和 Subsidiary 創建 Campaign','Main site：可幫自己和 Subsidiary 創建 Campaign','Subsidiary：可幫自己創建 Campaign','要顯示 Licensee site ID','每一間 Main site 和 Subsidiary 可以各自設定 User group']},
+      {t:'list', h:'User group 設定方式', items:['Manually enter','CSV upload','Saba BI tag and import']},
+      {t:'list', h:'名稱與語言', items:['Campaign internal name','Select Languages：Campaign External name、Banner（Desktop、Mobile）、T&C']},
+      {t:'list', h:'Promotion page', items:['Campaign 排序權重：1 至 99，1 排在最前面','Campaign 曝光時間：Start time to End time']},
+      {t:'note', title:'來源：Changelog 13、14', text:'可上傳 Banner，有分 Desktop 和 Mobile；可設置 Promotion 的排序和曝光時間。'}]},
+  {id:'L2', lane:'lap', col:2, label:'Campaign setup', ref:'文件章節 3.2　Campaign setup（Early Payout 專用）', title:'Campaign setup：賽事選取',
+   s:[{t:'list', h:'賽事', items:['選取 Prematch 賽事（僅支援 by match，可複選，無 by league；只能選取被 Operations 啟用 Early Payout 的賽事）','系統會過濾掉已被該家 Licensee 選定、排定、正在進行的賽事，避免被選取同一場賽事']}]},
+  {id:'L4', lane:'lap', col:3, label:'逐場加水與 Max bet limit', ref:'文件章節 3.2　Campaign setup（Early Payout 專用）', title:'逐場設定加水與 Max bet limit per user',
+   s:[{t:'list', items:['選取賽事後，可以針對每一場賽事設定不同的加水和 Max bet limit per user']},
+      {t:'list', h:'加水', items:['Margin：Soccer 1X2 and Basketball MoneyLine，設定單位為百分比（%），疊加於 Operations 之上','Spread：Soccer HDP and Basketball HDP，設定單位為水位點數，疊加於 Operations 之上']},
+      {t:'ex', title:'Margin 範例', text:'Operations 在 Admin site 設定加 5% 的 Margin，Licensee 在 Promotion suite 設定加 1% 的 Margin，那總共是加 6% 的 Margin。'},
+      {t:'ex', title:'Spread 範例', text:'Operations 在 Admin site 設定加 1 分水，Licensee 在 Promotion suite 設定加 2 分水，那總共是加 3 分水。'},
+      {t:'list', h:'Max bet limit per user', items:['僅能輸入比 Operations 設定更小的數值','需考量不同匯率的設定和呈現']},
+      {t:'ex', title:'Max bet limit 範例', text:'Operations 設定每一位玩家下注 Max bet limit 是 20 美元，Licensee 設定每一位玩家下注 Max bet limit 是 15 美元。'},
+      {t:'note', title:'來源：Changelog 12', text:'每一場賽事可各自設置 Margin（Spread）和 Max bet limit per user。'}]},
+  {id:'L3', lane:'lap', col:4, label:'預覽並送審', ref:'文件章節 3.3　Preview Campaign and submit for approval（共用）', title:'預覽 Campaign 並送審（共用）',
+   s:[{t:'list', items:['可以 preview Campaign，包含 Basic setup 和 Campaign setup 的內容','Preview 後沒有問題，可以送出給 Manager 審核，狀態變為 In-Review']}]},
+
+  {id:'M1', lane:'mgr', col:4, label:'審核', decision:true, ref:'文件章節 3.3', title:'Manager 審核',
+   s:[{t:'list', items:['審核不通過：需填寫理由，狀態變為 Rejected','Rejected 後，申請人可以按 edit 重新編輯，狀態變為 draft','審核通過：狀態變為 Approved']}]},
+  {id:'M2', lane:'mgr', col:5, label:'Approved 生效', ref:'文件章節 3.3', title:'Approved 後生效',
+   s:[{t:'list', items:['即會依其條件進行','狀態變為 Approved，並且要將賽事通知 Licensee（通知方式後續討論）','審核過後的 Campaign 僅 External name、排序權重、曝光時間可以修改，其他內容例如 Licensee、User group、賽事、加水、Max bet limit 都不可變動']},
+      {t:'list', h:'暫停與刪除', items:['Campaign 可以被暫停或刪除']}]},
+
+  {id:'B1', lane:'mem', col:5, label:'投注單', ref:'文件章節 4.1　Bet Slip and Statement', title:'Bet Slip 與投注',
+   s:[{t:'list', items:['獲得資格的玩家可以看到主盤口和 Early Payout 盤口','未獲得資格的玩家只能看到主盤口','在 Early Payout 盤口顯示「Early Payout」標籤','顯示活動規則、觸發條件及適用限制','在 Bet Slip / Bet Confirmation 顯示該投注適用 Early Payout','在 Bet Slip 顯示 Early payout 的 Max bet limit','若玩家已達到 Early payout 的 Max bet limit 需明確顯示，避免等到 place bet 後才下注失敗']}]},
+  {id:'B3', lane:'mem', col:6, label:'不適用注單 (待確認)', rule:true, ref:'文件章節 4.2', title:'以下注單不適用（待確認）',
+   s:[{t:'list', h:'Bet Type', items:['bet type id 9：Mix Parlay','bet type id 10：Outright','bet type id 29：System Parlay','BB+']},
+      {t:'list', h:'Bet slip status', items:['Multiple single bet','Parlay Bet / single bet of Via Lucky','SMP / Cash Out / Saba Coins Betting','Quick Bet','Free Bet']}]},
+  {id:'B4', lane:'mem', col:7, label:'週反水成就', ref:'文件章節 4.1　Bet Slip and Statement', title:'納入週反水成就系統',
+   s:[{t:'list', items:['Early Payout 的注單和派彩會納入玩家週反水成就系統的計算']},
+      {t:'note', title:'來源：Changelog 11', text:'週反水成就系統（VIP Reward）：Early Payout 注單與派彩全數納入玩家週反水成就系統計算。'}]},
+  {id:'B5', lane:'mem', col:8, label:'支援平台', ref:'文件章節 4.1　Bet Slip and Statement', title:'支援平台',
+   s:[{t:'list', items:['Mars（Desktop / Mobile）','Galaxy（Desktop / Mobile）','2.0（Desktop）','Standard（Mobile）']}]},
+  {id:'B2', lane:'mem', col:9, label:'注單與賽果', ref:'文件章節 4.1　Bet Slip and Statement', title:'注單狀態與賽果呈現',
+   s:[{t:'list', items:['在 My Bets / Bet History 顯示 Early Payout 狀態','Early Payout 觸發後，即時更新注單結果及派彩狀態','Result Popup 顯示進球順序（Goal Sequence）及觸發 Early Payout 的關鍵進球','足球賽事新增 Early Payout 專屬比分 / 結果呈現','錯誤、延遲或尚待官方確認時，顯示對應狀態']}]},
+
+  {id:'S5', lane:'set', col:4, label:'紀錄與監控', ref:'文件章節 5　Settlement Site', title:'紀錄與監控',
+   s:[{t:'list', items:['記錄觸發條件、觸發時間、比分、結算結果及失敗原因','支援失敗重試、異常監控及人工查詢']}]},
+  {id:'S1', lane:'set', col:5, label:'資格判斷', ref:'文件章節 5　Settlement Site', title:'資格判斷',
+   s:[{t:'note', text:'延用現有 Instant Settlement SOP，新增 Early Payout 條件判斷及結算流程。'},
+      {t:'list', items:['接收官方比分、比賽狀態及 Match Resumed 訊號','判斷注單、賽事、盤口、會員及活動是否符合資格','排除之 Bet Type 與 Bet Slip Status 規範同 4.2 節']},
+      {t:'goto', id:'B3', label:'查看不適用注單'}]},
+  {id:'S2', lane:'set', col:6, label:'領先條件', ref:'文件章節 5、5.1 至 5.4', title:'領先條件',
+   s:[{t:'list', items:['達到設定的領先條件後，等待官方確認及 Match Resumed 訊號','Soccer 1X2 與 HDP：正規比賽時間中，任何時間點該隊領先 2 球（例如 2:0、3:1、4:2）','Basketball MoneyLine：比賽時間中，任何時間點該隊領先 19 分（例如 99:80）','Basketball HDP：比賽時間中，任何時間點該隊領先 22 分（例如 102:80）','門檻條件可由 Operations 手動調整']},
+      {t:'rules', label:'查看結算規則表'}]},
+  {id:'S3', lane:'set', col:7, label:'官方確認', ref:'文件章節 5　Settlement Site', title:'官方確認與 Match Resumed',
+   s:[{t:'list', items:['等待官方確認及 Match Resumed 訊號','派彩機制延用現有 Instant Settlement SOP（結算前設有緩衝時間以確認賽果，避免 VAR 判決、進球取消或賽果修正）']}]},
+  {id:'SM', lane:'set', col:8, label:'手動確認派彩', decision:true, ref:'文件章節 2、5', title:'Operations 手動確認',
+   s:[{t:'list', items:['需等待 Operations 確認後，手動執行才可派彩（同現有 Instant Payout 手動確認機制）','欄位閃爍以提醒 Operations（同現有提醒方式）','記錄並顯示當下的時間與比數供 Operations 確認']}]},
+  {id:'S4', lane:'set', col:9, label:'派彩', ref:'文件章節 5　Settlement Site', title:'派彩',
+   s:[{t:'list', items:['派彩後將注單標記為 Won','防止同一注單重複觸發或重複派彩']}]},
+
+  {id:'R1', lane:'rep', col:4, label:'Campaign report (待確認)', ref:'文件章節 3.4　Review Campaign report（待確認）only for Early Payout', title:'Review Campaign report（待確認）',
+   s:[{t:'note', text:'報表的資料可見範圍須依 Saba、主站、Subsidiary 權限區隔。'},
+      {t:'list', items:['活動名稱、活動期間及活動狀態','Licensee、站點、運動、聯賽、賽事及盤口','適用會員數及參與會員數','適用注單數及投注金額','Early Payout 觸發注單數及提前派彩金額','最終賽果逆轉所產生的額外派彩成本','Turnover、GGR 及 Margin','Early Payout 資金在比賽結束前的再投注率','報表篩選及 CSV 匯出']}
+    ]}
+];
+
+const ORDER = ['O0','O1','O2','O3','O4','O5','O6','O7','O8','L1','L2','L4','L3','M1','M2','B1','B3','S1','S2','S3','SM','S4','B2','B4','B5','S5','R1'];
+
+const EDGES = [
+  {a:'O1',b:'L2',k:'v'},
+  {a:'L1',b:'L2',k:'h'},
+  {a:'L2',b:'L4',k:'h'},
+  {a:'L4',b:'L3',k:'h'},
+  {a:'L3',b:'M1',k:'v'},
+  {a:'M1',b:'M2',k:'h',label:'通過'},
+  {a:'M1',b:'L1',k:'back',label:'退回'},
+  {a:'M2',b:'B1',k:'v'},
+  {a:'B1',b:'S1',k:'v'},
+  {a:'S1',b:'S2',k:'h'},
+  {a:'S2',b:'S3',k:'h'},
+  {a:'S3',b:'SM',k:'h'},
+  {a:'SM',b:'S4',k:'h'},
+  {a:'S4',b:'B2',k:'v'},
+  {a:'S5',b:'R1',k:'v'}
+];
+
+const RULES = {
+  soccer1x2:{
+    title:'Soccer 1X2 Early Payout 2up',
+    desc:'領先條件：正規比賽時間中，任何時間點領先 2 球。',
+    rows:[
+      ['買主隊贏',['正規比賽時間中，任何時間點主隊領先 2 球（例如 2:0、3:1、4:2）','正規比賽時間結束，主隊獲勝（例如 1:0、2:1）']],
+      ['買和局',['正規比賽時間結束，最終比分雙方平手（例如 0:0、1:1、2:2）']],
+      ['買客隊贏',['正規比賽時間中，任何時間點客隊領先 2 球（例如 0:2、1:3、2:4）','正規比賽時間結束，客隊獲勝（例如 0:1、1:2）']]
+    ]},
+  soccerhdp:{
+    title:'Soccer Handicap Early Payout 2up',
+    desc:'備註：盤口球頭跟隨主盤口的主球頭連動（例如主球頭為 ±0.5 則為 ±0.5 2up；主球頭變為 ±0.25 則連動變為 ±0.25 2up）。',
+    rows:[
+      ['買讓分方贏',['正規比賽時間中，任何時間點讓分方領先 2 球（例如 2:0、3:1、4:2）','正規比賽時間結束，讓分方經球頭計算後贏盤']],
+      ['買受讓方贏',['正規比賽時間中，任何時間點受讓方領先 2 球（例如 0:2、1:3、2:4）','正規比賽時間結束，受讓方經球頭計算後贏盤（含受讓勝出、受讓平局）']]
+    ]},
+  bball:{
+    title:'Basketball MoneyLine Early Payout 19up',
+    desc:'領先條件：比賽時間中，任何時間點領先 19 分。門檻條件可由 Operations 手動調整。',
+    rows:[
+      ['買主隊贏',['比賽時間中，任何時間點主隊領先 19 分（例如 99:80）','比賽時間結束（含延長賽），主隊獲勝（例如 90:84）']],
+      ['買客隊贏',['比賽時間中，任何時間點客隊領先 19 分（例如 80:99）','比賽時間結束（含延長賽），客隊獲勝（例如 84:90）']]
+    ]},
+  bballhdp:{
+    title:'Basketball Handicap Early Payout 22up',
+    desc:'備註：盤口球頭跟隨主盤口的主球頭連動（例如主球頭為 ±7.5 則為 ±7.5 22up；主球頭變為 ±6.5 則連動變為 ±6.5 22up）。',
+    rows:[
+      ['買讓分方贏',['比賽時間中，任何時間讓分方領先 22 分（例如 102:80）','比賽時間結束（含延長賽），讓分方經球頭計算後贏盤']],
+      ['買受讓方贏',['比賽時間中，任何時間受讓方領先 22 分（例如 80:102）','比賽時間結束（含延長賽），受讓方經球頭計算後贏盤']]
+    ]}
+};
+
+/* ---------- Build flow ---------- */
+const flow = document.getElementById('flow');
+const laneIndex = {};
+LANES.forEach((l,i)=>{
+  laneIndex[l.id]=i+1;
+  const band=document.createElement('div');
+  band.className='band';
+  band.style.gridRow=i+1;
+  flow.appendChild(band);
+  const lab=document.createElement('div');
+  lab.className='lane-label';
+  lab.style.gridRow=i+1;
+  lab.style.setProperty('--lc',l.color);
+  lab.innerHTML='<b>'+l.name+'</b><span>'+l.sub+'</span>';
+  flow.appendChild(lab);
+});
+const svgNS='http://www.w3.org/2000/svg';
+const svg=document.createElementNS(svgNS,'svg');
+svg.setAttribute('class','edges');
+svg.setAttribute('aria-hidden','true');
+svg.innerHTML='<defs>'+
+ '<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8796A5"/></marker>'+
+ '<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B87414"/></marker></defs>';
+flow.appendChild(svg);
+
+const nodeEl={};
+const laneById=Object.fromEntries(LANES.map(l=>[l.id,l]));
+NODES.forEach(n=>{
+  const b=document.createElement('button');
+  b.className='node'+(n.rule?' rule':'')+(n.decision?' decision':'');
+  b.type='button';
+  b.textContent=n.label;
+  b.dataset.id=n.id;
+  b.setAttribute('aria-pressed','false');
+  b.style.gridRow=laneIndex[n.lane];
+  b.style.gridColumn=n.col+1;
+  b.style.setProperty('--lc',laneById[n.lane].color);
+  b.addEventListener('click',()=>openNode(n.id));
+  flow.appendChild(b);
+  nodeEl[n.id]=b;
+});
+
+function box(el){
+  const f=flow.getBoundingClientRect(), r=el.getBoundingClientRect();
+  return {l:r.left-f.left,r:r.right-f.left,t:r.top-f.top,b:r.bottom-f.top,cx:(r.left+r.right)/2-f.left,cy:(r.top+r.bottom)/2-f.top};
+}
+function drawEdges(){
+  svg.querySelectorAll('.e').forEach(e=>e.remove());
+  EDGES.forEach(e=>{
+    const A=box(nodeEl[e.a]), B=box(nodeEl[e.b]);
+    let d, lx, ly, back=e.k==='back';
+    if(e.k==='h'){ d=`M${A.r} ${A.cy} L${B.l-2} ${B.cy}`; lx=(A.r+B.l)/2; ly=A.t-7; }
+    else if(e.k==='v'){
+      if(B.cy>A.cy){ d=`M${A.cx} ${A.b} L${B.cx} ${B.t-2}`; ly=(A.b+B.t)/2; }
+      else { d=`M${A.cx} ${A.t} L${B.cx} ${B.b+2}`; ly=(A.t+B.b)/2; }
+      lx=A.cx+8;
+    }
+    else if(e.k==='dr'){ d=`M${A.cx} ${A.b} L${A.cx} ${B.cy} L${B.l-2} ${B.cy}`; lx=A.cx+8; ly=(A.b+B.cy)/2; }
+    else { const yy=A.b+14; d=`M${A.cx} ${A.b} L${A.cx} ${yy} L${B.cx} ${yy} L${B.cx} ${B.b+2}`; lx=(A.cx+B.cx)/2; ly=yy-6; }
+    const p=document.createElementNS(svgNS,'path');
+    p.setAttribute('class','e');
+    p.setAttribute('d',d);
+    p.setAttribute('fill','none');
+    p.setAttribute('stroke',back?'#B87414':'#8796A5');
+    p.setAttribute('stroke-width','2');
+    if(back) p.setAttribute('stroke-dasharray','7 5');
+    p.setAttribute('marker-end',back?'url(#ahb)':'url(#ah)');
+    svg.appendChild(p);
+    if(e.label){
+      const t=document.createElementNS(svgNS,'text');
+      t.setAttribute('class','e');
+      t.setAttribute('x',lx); t.setAttribute('y',ly);
+      t.setAttribute('text-anchor','middle');
+      t.setAttribute('font-size','13');
+      t.setAttribute('font-weight','700');
+      t.setAttribute('fill',back?'#B87414':'#33414F');
+      t.setAttribute('stroke','#fff'); t.setAttribute('stroke-width','4'); t.setAttribute('paint-order','stroke');
+      t.textContent=e.label;
+      svg.appendChild(t);
+    }
+  });
+}
+window.addEventListener('resize',drawEdges);
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(drawEdges);
+requestAnimationFrame(drawEdges);
+
+/* ---------- Drawer ---------- */
+const drawer=document.getElementById('drawer');
+const dBody=document.getElementById('d-body');
+let current=null;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+function openNode(id){
+  const n=NODES.find(x=>x.id===id); if(!n) return;
+  current=id;
+  Object.values(nodeEl).forEach(b=>b.setAttribute('aria-pressed','false'));
+  nodeEl[id].setAttribute('aria-pressed','true');
+  const lane=laneById[n.lane];
+  drawer.style.setProperty('--lc',lane.color);
+  document.getElementById('d-pill').textContent=lane.name;
+  document.getElementById('d-title').textContent=n.title;
+  document.getElementById('d-ref').textContent=n.ref;
+  let h='';
+  n.s.forEach(s=>{
+    if(s.t==='list'){
+      if(s.h) h+='<h3>'+esc(s.h)+'</h3>';
+      h+='<ul>'+s.items.map(i=>'<li>'+esc(i)+'</li>').join('')+'</ul>';
+    } else if(s.t==='ex'){
+      h+='<div class="example"><b>'+esc(s.title||'範例')+'</b>'+esc(s.text)+'</div>';
+    } else if(s.t==='next'){
+      h+='<div class="next"><b>Next phase</b>'+s.items.map(esc).join('<br>')+'</div>';
+    } else if(s.t==='note'){
+      h+='<div class="example"><b>'+esc(s.title||'說明')+'</b>'+esc(s.text)+'</div>';
+    } else if(s.t==='rules'){
+      h+='<button class="linkbtn" data-act="rules">'+esc(s.label)+'</button>';
+    } else if(s.t==='goto'){
+      h+='<button class="linkbtn" data-act="goto" data-id="'+s.id+'">'+esc(s.label)+'</button>';
+    }
+  });
+  dBody.innerHTML=h;
+  dBody.scrollTop=0;
+  const i=ORDER.indexOf(id);
+  document.getElementById('d-count').textContent=(i+1)+' / '+ORDER.length;
+  document.getElementById('d-prev').disabled=i<=0;
+  document.getElementById('d-next').disabled=i>=ORDER.length-1;
+  drawer.style.top=document.querySelector('header').getBoundingClientRect().bottom+'px';
+  drawer.classList.add('open');
+  drawer.setAttribute('aria-hidden','false');
+}
+function closeDrawer(){
+  drawer.classList.remove('open');
+  drawer.setAttribute('aria-hidden','true');
+  Object.values(nodeEl).forEach(b=>b.setAttribute('aria-pressed','false'));
+  const was=current; current=null;
+  if(was&&nodeEl[was]) nodeEl[was].focus();
+}
+function step(d){
+  if(!current){ openNode(ORDER[0]); return; }
+  const i=ORDER.indexOf(current)+d;
+  if(i>=0&&i<ORDER.length) openNode(ORDER[i]);
+}
+document.getElementById('d-close').addEventListener('click',closeDrawer);
+document.getElementById('d-prev').addEventListener('click',()=>step(-1));
+document.getElementById('d-next').addEventListener('click',()=>step(1));
+dBody.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.act==='rules'){ closeDrawer(); showView('rules'); }
+  if(b.dataset.act==='goto'){ openNode(b.dataset.id); }
+});
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('view-flow').classList.contains('hidden')) return;
+  if(e.key==='Escape'&&current){ closeDrawer(); }
+  else if(e.key==='ArrowRight'&&current){ e.preventDefault(); step(1); }
+  else if(e.key==='ArrowLeft'&&current){ e.preventDefault(); step(-1); }
+});
+
+/* ---------- Tabs and rules ---------- */
+function showView(v){
+  ['flow','rules','changelog','spec'].forEach(n=>document.getElementById('view-'+n).classList.toggle('hidden',v!==n));
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.view===v)));
+  if(v==='flow') requestAnimationFrame(drawEdges);
+  else if(current) closeDrawer();
+  if(v==='changelog'||v==='spec') window.scrollTo(0,0);
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showView(t.dataset.view)));
+
+function showRule(k){
+  const r=RULES[k];
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.rule===k)));
+  let h='<h2 class="rtitle">'+esc(r.title)+'</h2><p class="rdesc">'+esc(r.desc)+'</p>';
+  h+='<table><thead><tr><th>情境</th><th>獲勝條件</th></tr></thead><tbody>';
+  r.rows.forEach(row=>{
+    const body=row[1].length>1?'<ol>'+row[1].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':esc(row[1][0]);
+    h+='<tr><td class="scn">'+esc(row[0])+'</td><td>'+body+'</td></tr>';
+  });
+  h+='</tbody></table>';
+  h+='<p class="rnote">排除之 Bet Type 與 Bet Slip Status 規範同 4.2 節。<button type="button" id="goto-b3">查看不適用注單</button></p>';
+  document.getElementById('rule-body').innerHTML=h;
+  document.getElementById('goto-b3').addEventListener('click',()=>{ showView('flow'); openNode('B3'); });
+}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>showRule(b.dataset.rule)));
+showRule('soccer1x2');
+</script>
+</body>
+</html>
