@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Early Payout (EP) — Bet slip, Odds Page, Single Match, My Bets, Match results</title>
+<style>
+  :root{
+    --ink:#16151a; --muted:#6b6a72; --line:#e3e2e8; --bg:#f6f5f8; --card:#fff;
+    --brand:#2b1838; --red:#e5322d; --green:#22a05a; --green-bg:#e3f5e9;
+    --blue:#1f7ae0; --blue-bg:#e2f0fc; --orange:#f29b13; --orange-bg:#fdf3dc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;font-size:15px}
+  header.top{background:var(--brand);color:#fff;padding:28px 40px}
+  header.top h1{margin:0;font-size:26px;letter-spacing:.2px}
+  header.top p{margin:6px 0 0;color:#cfc4d8;font-size:14px}
+  main{max-width:1200px;margin:0 auto;padding:32px 40px 80px}
+  h2{font-size:20px;margin:48px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+  h3{font-size:17px;margin:0 0 4px}
+  .meta{display:grid;grid-template-columns:160px 1fr;gap:6px 16px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 20px;font-size:14px}
+  .meta b{color:var(--muted);font-weight:600}
+  nav.toc{margin-top:18px;font-size:14px}
+  nav.toc a{color:var(--ink);margin-right:16px}
+  .rule{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:20px 24px}
+  .rule ol{margin:8px 0 0;padding-left:20px}
+  .rule li{margin:6px 0}
+  .num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;font-weight:700;vertical-align:middle;margin-right:6px}
+  code{background:#efeef3;padding:1px 6px;border-radius:4px;font-size:13px}
+  table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#efeef3;font-weight:600}
+  td:first-child{white-space:nowrap;font-weight:600}
+          .screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;margin-top:20px}
+  .state{padding:20px;display:flex;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:10px}
+  .state .label{font-weight:600;font-size:14px;margin-bottom:12px}
+
+  /* ---------- Phone mockup ---------- */
+  .phone{width:300px;border:1px solid #bbb;background:#fff;font-size:11.5px;color:#111;position:relative;font-family:Arial,Helvetica,sans-serif}
+  .ph-top{background:#1e1e1e;color:#bbb;padding:8px 8px 0}
+  .ph-row{display:flex;justify-content:space-between;align-items:flex-start}
+  .ph-logo{width:84px;height:24px;background:#555;border-radius:2px}
+  .ph-user{text-align:right;font-size:9.5px;line-height:1.35}
+  .ph-nav{display:flex;justify-content:space-around;padding:10px 0 6px;font-size:11px}
+  .ph-nav span.ic{width:12px;height:12px;border:1.5px solid #999;border-radius:3px;display:inline-block}
+  .ph-page{background:#8a8a8a;height:90px}
+  .sheet{padding:0 6px 8px}
+  .bs-head{display:flex;align-items:center;gap:6px;padding:9px 2px;font-weight:700;font-size:12.5px}
+  .bs-count{background:#111;color:#fff;border-radius:3px;font-size:9.5px;padding:0 5px;line-height:15px}
+  .bs-head .sp{flex:1}
+  .ico{width:13px;height:13px;border:1.6px solid #222;border-radius:50%;display:inline-block}
+  .ico.sq{border-radius:2px}
+  .tabs{display:flex;border:1.5px solid #111;border-radius:5px;overflow:hidden;font-size:10.5px}
+  .tabs div{flex:1;text-align:center;padding:5px 0}
+  .tabs .on{background:#111;color:#fff;border-radius:3px}
+  .card{border:1px solid var(--line);border-radius:4px;margin-top:8px;padding:8px}
+  .ev{display:flex;justify-content:space-between;color:#444;font-size:10.5px;padding-bottom:6px;border-bottom:1px solid #eee;margin-bottom:6px}
+  .mk{display:flex;justify-content:space-between;align-items:flex-start}
+  .odds{text-align:right;font-weight:700;font-size:12px;line-height:1.1}
+  .odds small{display:block;font-weight:400;font-size:8px;color:#777}
+  .odds .up{color:var(--green)}
+  .sel{font-weight:700;font-size:12px}
+  .sub{color:#888;font-size:9.5px}
+  .ep{display:inline-block;background:#111;color:#fff;font-style:italic;font-weight:700;font-size:8.5px;padding:0 5px;border-radius:3px;line-height:13px;margin-left:3px;vertical-align:1px;position:relative}
+  .stake{display:flex;justify-content:space-between;border:1px solid #ddd;border-radius:3px;padding:6px 8px;margin-top:8px;color:#999}
+  .stake.focus{border:1.5px solid #111;color:#111}
+  .stake u{color:#111}
+  .helper{font-size:10px;color:#444;margin-top:3px}
+  .quick{display:flex;gap:4px;margin-top:10px}
+  .quick div{flex:1;background:#ececec;text-align:center;padding:4px 0;border-radius:3px;font-size:10px}
+  .line{display:flex;justify-content:space-between;margin-top:8px;font-size:10.5px}
+  .line b{font-size:10.5px}
+  .btn{margin-top:8px;text-align:center;padding:8px 0;border-radius:4px;background:#111;color:#fff;font-size:11.5px}
+  .btn.out{background:#fff;color:#111;border:1.5px solid #111}
+  .btn.dis{background:#c9c9c9;color:#fff}
+  .bal{text-align:center;font-size:9.5px;margin-top:6px;color:#333}
+  .banner{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 0;font-weight:700;font-size:11.5px}
+  .banner .dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+  .b-ok{background:var(--green-bg)} .b-ok .dot{background:var(--green)}
+  .b-info{background:#eeeeee} .b-info .dot{background:var(--blue)}
+  .b-warn{background:#eeeeee} .b-warn .dot{background:var(--orange)}
+  .two{display:flex;gap:40px;margin-top:6px;padding-top:6px;border-top:1px solid #eee}
+  .two div{font-size:10px}
+  .msg{margin-top:8px;padding:6px 8px;font-size:10px;border-radius:3px;display:flex;gap:6px}
+  .msg .dot{flex:0 0 10px;height:10px;border-radius:50%;margin-top:2px}
+  .msg.info{background:var(--blue-bg)} .msg.info .dot{background:var(--blue)}
+  .msg.warn{background:var(--orange-bg)} .msg.warn .dot{background:var(--orange)}
+  .card.warn{border:1.5px solid #f3d27a}
+  .spin{display:inline-block;width:10px;height:10px;border:1.5px solid #fff;border-right-color:transparent;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .pin{position:absolute;right:-26px;top:-4px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;font-style:normal}
+  
+  .orig img{width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
+
+  /* ---------- Odds page mockup ---------- */
+  .op-sports{display:flex;align-items:center;gap:6px;padding:8px 6px;background:#eee;font-weight:700;font-size:12px}
+  .op-sports .sp{flex:1}
+  .op-sports .ib{width:20px;height:20px;border:1.5px solid #111;border-radius:4px;display:inline-block}
+  .op-tabs{display:flex;gap:12px;padding:6px 6px 0;font-size:11px;color:#444}
+  .op-tabs span{padding-bottom:4px}
+  .op-tabs .on{border-bottom:2px solid #111;color:#111;position:relative}
+  .op-chips{display:flex;gap:4px;padding:6px;font-size:10px;white-space:nowrap;overflow:hidden}
+  .op-chips span{border:1px solid #999;border-radius:5px;padding:3px 6px}
+  .op-chips .on{background:#111;color:#fff;border-color:#111}
+  .op-filters{display:flex;gap:4px;padding:0 6px 6px;font-size:10px;align-items:center}
+  .op-filters span{border:1.5px solid #111;border-radius:5px;padding:3px 6px}
+  .op-filters .sp{flex:1;border:0}
+  .op-lg{display:flex;justify-content:space-between;background:#eee;padding:5px 6px;font-size:10px}
+  .op-lg .cols{display:flex;gap:0}
+  .op-lg .cols span{width:44px;text-align:center}
+  .op-ev{display:flex;justify-content:space-between;padding:6px;border-bottom:1px solid #ddd;position:relative}
+  .op-ev .t{font-size:10px;color:#333}
+  .op-ev .tm{font-size:11px;line-height:1.5}
+  .op-odds{display:flex;gap:3px}
+  .op-odds div{width:41px;height:52px;background:#e6e6e6;border-radius:3px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-direction:column}
+  .op-odds.two div{width:62px}
+  .op-odds small{font-weight:400;font-size:9px;color:#555}
+  .op-ep{display:inline-block;background:#111;color:#fff;font-style:italic;font-weight:700;font-size:8px;padding:0 3px;border-radius:2px;line-height:11px;vertical-align:1px;margin-left:3px}
+  .pin-l{position:absolute;left:-26px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;font-style:normal}
+  .pin-r{position:absolute;right:-26px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;font-style:normal}
+  .op-dim{position:relative}
+  .op-dim:after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.45)}
+  .op-sheet{border-top:1px solid #ccc;border-radius:8px 8px 0 0;background:#fff;font-size:11px}
+  .op-sheet .hd{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #eee}
+  .op-sheet .sec{padding:8px 8px 4px;font-weight:700}
+  .op-sheet .row{display:flex;justify-content:space-between;align-items:center;padding:8px;border-bottom:1px solid #eee;position:relative}
+  .op-sheet .rd{width:12px;height:12px;border:1.5px solid #111;border-radius:50%}
+  .op-sheet .rd.on{background:radial-gradient(#111 45%,#fff 50%)}
+  .op-sheet .cb{width:12px;height:12px;border:1.5px solid #111;border-radius:2px}
+  .rule table{margin-top:8px}
+  .tbd{display:inline-block;background:var(--orange-bg);color:#8a5a00;font-size:12px;padding:0 6px;border-radius:3px}
+
+  /* ---------- Single match mockup ---------- */
+  .rule ul{margin:8px 0 0;padding-left:20px}
+  .num.w{width:auto;padding:0 6px;border-radius:11px}
+  .pin-r.w,.pin-l.w{width:auto;padding:0 5px;border-radius:10px}
+  .pin-r.w{right:-34px}
+  .sm-league{display:flex;align-items:center;gap:6px;padding:7px 8px;background:#eee;font-size:11px}
+  .sm-league>span:first-child{flex:1}
+  .sm-ib{width:20px;height:20px;border:1.5px solid #111;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:#fff;font-size:10px}
+  .sm-tog{background:#1e1e1e;display:flex;gap:8px;padding:6px 8px;align-items:center}
+  .sm-seg{flex:1;display:flex;background:#e6e6e6;border-radius:5px;padding:2px}
+  .sm-seg span{flex:1;text-align:center;padding:1px 0;color:#555;border-radius:4px;font-size:10px}
+  .sm-seg span.on{background:#111;color:#fff}
+  .sm-edit{background:#eee;border-radius:4px;padding:1px 6px;font-size:10px}
+  .sm-hero{background:#e6e6e6;display:flex;justify-content:space-around;align-items:center;padding:14px 6px 16px;text-align:center}
+  .sm-team{width:84px;font-size:10.5px}
+  .sm-ko{font-size:10.5px}
+  .sm-crest{display:block;font-size:20px;line-height:1.1}
+  .sm-crest.mu{color:#d4202a} .sm-crest.lfc{color:#c8102e} .sm-crest.ph{color:#bbb;font-size:15px}
+  .sm-tabs{display:flex;gap:10px;padding:8px 6px 0;border-bottom:1px solid #ddd;white-space:nowrap;overflow:hidden;font-size:11px;color:#444}
+  .sm-tabs span{padding-bottom:4px}
+  .sm-tabs .on{border-bottom:2px solid #111;color:#111;font-weight:700}
+  .sm-tabs .collapse{margin-left:auto;border-left:1px solid #ddd;padding-left:6px}
+  .sm-mkts{padding:2px 6px 8px}
+  .sm-tagcol{width:300px;font-size:11.5px;font-family:Arial,Helvetica,sans-serif}
+  .sm-mkt{position:relative;border:1px solid var(--line);border-radius:4px;margin:6px 0;padding-bottom:6px;background:#fff}
+  .sm-mh{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#f3f3f3;border-bottom:1px solid #e3e3e3;border-radius:4px 4px 0 0;font-size:11px}
+  .sm-mt{font-weight:700;flex:1}
+  .sm-i{display:inline-flex;align-items:center;justify-content:center;width:10px;height:10px;border-radius:50%;background:#fff;color:#111;font-size:7.5px;font-style:normal;margin-left:3px;vertical-align:0}
+  .sm-heads{display:grid;text-align:center;color:#555;font-size:10px;padding:6px 6px 2px}
+  .sm-odds{display:grid;gap:4px;padding:3px 6px}
+  .sm-c2{grid-template-columns:1fr 1fr} .sm-c3{grid-template-columns:1fr 1fr 1fr}
+  .sm-odd{position:relative;background:#e6e6e6;border-radius:3px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px}
+  .sm-odd .op-ep{position:absolute;left:2px;top:2px;margin:0}
+  .sm-odd .ln{position:absolute;left:6px;font-weight:400;color:#555;font-size:10px}
+  .sm-odd .op-ep~.ln{top:14px}
+  .sm-odd .ln~.pr{margin-left:auto;margin-right:14%}
+  .sm-odd.sel{background:#111;color:#fff}
+  .sm-odd.sel .op-ep{background:#fff;color:#111}
+  .sm-dim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+  .sm-popup{position:absolute;left:12px;right:12px;top:236px;background:#fff;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.3);font-size:11px}
+  .sm-popup .pt{display:flex;justify-content:space-between;padding:9px 10px;border-bottom:1px solid #eee}
+  .sm-popup .pb{padding:9px 10px 12px;color:#333}
+  .sm-bar{position:absolute;left:10px;right:10px;bottom:10px;background:#fff;border:1.5px solid #111;border-radius:16px;padding:6px 10px;display:flex;align-items:center;gap:6px;font-size:11.5px}
+  .sm-bar b{flex:1}
+  .sm-sport{margin:28px 0 0;font-size:17px}
+  /* ---------- Single match screens (original styles) ---------- */
+.o-sub{background:#4a4a4a;color:#fff;padding:8px 16px;font-size:15px;margin:26px 0 16px;border-radius:4px}
+.o-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.o-card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:14px 10px 20px}
+.o-cl{font-weight:600;color:#4b1f8a;font-size:14px;margin:0 6px 12px}
+.o-cb{display:flex;justify-content:center}
+.o-tagcol{width:330px;max-width:100%;font-size:12px}
+.o-phone{position:relative;width:330px;max-width:calc(100% - 70px);border:1px solid #333;background:#fff;font-size:12px;margin:0 34px}
+.o-top{background:#1c1c1c;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:8px 10px}
+.o-logo{background:#eee;color:#999;width:110px;height:30px;display:flex;align-items:center;justify-content:center}
+.o-acct{text-align:right;font-size:10.5px;line-height:1.35}
+.o-league{background:#efefef;display:flex;align-items:center;gap:6px;padding:7px 10px} .o-league>span:first-child{flex:1}
+.o-ib{border:1.5px solid #111;border-radius:6px;width:26px;height:24px;display:inline-flex;align-items:center;justify-content:center;background:#fff;font-size:12px}
+.o-tog{background:#1c1c1c;display:flex;gap:8px;padding:7px 10px;align-items:center}
+.o-seg{flex:1;display:flex;background:#e6e6e6;border-radius:6px;padding:2px} .o-seg span{flex:1;text-align:center;padding:3px 0;color:#555;border-radius:5px}
+.o-seg span.o-on{background:#111;color:#fff}
+.o-pin{background:#eee;border-radius:5px;padding:3px 7px}
+.o-hero{background:#e6e6e6;display:flex;justify-content:space-around;align-items:center;padding:20px 8px 24px;text-align:center}
+.o-team{width:90px;font-size:11.5px} .o-ko{font-size:11.5px}
+.o-crest{display:block;font-size:22px;line-height:1.1} .o-crest.o-mu{color:#d4202a} .o-crest.o-lfc{color:#c8102e} .o-crest.o-ph{color:#bbb;font-size:16px}
+.o-tabs{display:flex;gap:12px;padding:10px 10px 0;border-bottom:1px solid #ddd;white-space:nowrap;overflow:hidden;color:#333}
+.o-tabs span{padding-bottom:6px} .o-tabs span.o-on{border-bottom:2px solid #111;font-weight:600}
+.o-tabs .o-collapse{margin-left:auto;border-left:1px solid #ddd;padding-left:8px}
+.o-mkts{padding:6px 6px 10px;background:#fff}
+.o-mkt{position:relative;border:1px solid #333;border-radius:4px;margin:6px 0;padding-bottom:8px;background:#fff}
+.o-mh{display:flex;align-items:center;gap:6px;padding:7px 8px;background:#f3f3f3;border-bottom:1px solid #e3e3e3;border-radius:4px 4px 0 0}
+.o-mt{font-weight:700;flex:1} .o-chev{font-size:12px}
+.o-eptag{position:relative;background:#e2e2e2;color:#555;font-size:9.5px;border-radius:10px;padding:2px 4px 2px 7px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.o-eptag i{font-style:normal;background:#666;color:#fff;border-radius:50%;width:11px;height:11px;font-size:8px;display:inline-flex;align-items:center;justify-content:center}
+.o-heads{display:grid;text-align:center;color:#555;font-size:11px;padding:7px 6px 3px}
+.o-row{display:grid;gap:6px;padding:3px 6px}
+.o-c2{grid-template-columns:1fr 1fr} .o-c3{grid-template-columns:1fr 1fr 1fr}
+.o-odd{position:relative;background:#e4e4e4;border-radius:4px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.o-odd .o-ln{position:absolute;left:6px;font-weight:400;color:#444;font-size:10.5px}
+.o-epb~.o-ln{top:14px;font-size:10px}
+.o-odd .o-ln+.o-pr{margin-left:auto;margin-right:16%}
+.o-odd.o-sel{background:#2b2b2b;color:#fff}
+.o-epb{position:absolute;left:2px;top:2px;background:#6b6b6b;color:#fff;font-size:7.5px;line-height:1;padding:2px 2px;border-radius:2px;font-weight:700}
+.o-dim{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.o-popup{position:absolute;left:12px;right:12px;top:282px;background:#fff;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.o-pt{display:flex;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #e6e6e6}
+.o-pb{padding:10px 12px 14px;color:#333}
+.o-betslip{position:absolute;left:12px;right:12px;bottom:14px;background:#fff;border:1.5px solid #222;border-radius:18px;padding:7px 12px;display:flex;align-items:center;gap:8px;box-shadow:0 -2px 8px rgba(0,0,0,.08)}
+.o-betslip b{flex:1}
+.o-bc{background:#222;color:#fff;border-radius:3px;font-size:10px;padding:1px 5px}
+.o-mk{position:absolute;transform:translateY(-50%);background:#e0141e;color:#fff;font-weight:700;font-size:11px;border-radius:10px;padding:1px 7px;z-index:5;white-space:nowrap;box-shadow:0 0 0 2px #fff}
+.o-mk-left{left:-34px} .o-mk-right{right:-34px}
+.o-mkt>.o-mk-left{left:-40px} .o-popup>.o-mk-left{left:-46px} .o-betslip>.o-mk-left{left:-46px}
+.o-eptag .o-mk-right{right:-46px} .o-odd .o-mk-right{right:-40px} .o-odd .o-mk-left{left:-44px}
+.o-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media(max-width:1100px){.o-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.o-grid{grid-template-columns:1fr}}
+.o-card{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1d1d1f}.o-sub{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.o-card b{font-size:inherit}
+
+  /* ---------- My Bets screens (original-style) ---------- */
+  .mb-title{display:flex;align-items:center;gap:8px;padding:9px 10px;font-weight:700;font-size:14px;border-bottom:1px solid #e3e3e3}
+  .mb-ptabs{display:flex;gap:16px;padding:8px 10px 0;border-bottom:1px solid #ddd}
+  .mb-ptabs span{padding-bottom:6px} .mb-ptabs .on{border-bottom:2px solid #111;font-weight:600}
+  .mb-prod{padding:8px 10px}
+  .mb-prod span{display:inline-block;border:1.5px solid #111;border-radius:6px;padding:3px 10px}
+  .mb-chips{display:flex;gap:6px;padding:0 10px 8px;white-space:nowrap;overflow:hidden}
+  .mb-chips span{border:1px solid #999;border-radius:14px;padding:3px 10px}
+  .mb-list{background:#f3f3f3;padding:8px}
+  .mb-tk{background:#fff;border:1px solid #333;border-radius:4px;padding:8px 10px}
+  .mb-hd{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+  .mb-st{position:relative;font-size:10.5px;font-weight:700;border-radius:3px;padding:1px 7px;background:#e4e4e4;color:#333}
+  .mb-st.won{background:#2b2b2b;color:#fff}
+  .mb-time{color:#666;font-size:10.5px;margin:2px 0 6px}
+  .mb-sel{display:flex;justify-content:space-between;align-items:flex-start;font-weight:700;font-size:13px}
+  .mb-sel small{display:block;font-weight:400;font-size:9px;color:#777;text-align:right}
+  .mb-mkt{position:relative;color:#333;margin:1px 0 4px}
+  .mb-ev{color:#333}
+  .mb-live{display:inline-block;background:#e0141e;color:#fff;font-size:9px;font-weight:700;border-radius:3px;padding:0 4px;margin-right:4px}
+  .mb-meta{color:#666;font-size:10.5px}
+  .mb-sup{position:relative;margin-top:6px;background:#e4e4e4;border-radius:3px;padding:4px 7px;font-size:11px;font-weight:600}
+  .mb-amt{display:flex;justify-content:space-between;border-top:1px solid #eee;margin-top:8px;padding-top:6px}
+  .mb-amt div:last-child{text-align:right}
+  .mb-amt span{display:block;color:#666;font-size:10.5px}
+  .mb-ft{display:flex;justify-content:space-between;border-top:1px solid #eee;margin-top:8px;padding-top:6px;color:#444;font-size:10.5px}
+  .mb-sec{background:#fff;border:1px solid #ddd;border-radius:4px;margin-top:8px;padding:8px 10px}
+  .mb-sec h6{margin:0 0 6px;font-size:12px;display:flex;justify-content:space-between}
+  .mb-dl{display:grid;grid-template-columns:76px 1fr;gap:4px 8px;font-size:11px}
+  .mb-dl dt{color:#666} .mb-dl dd{margin:0;position:relative}
+  .mb-phone{padding-bottom:0}
+
+  /* ---------- Match results screens (original-style) ---------- */
+  .mr-tbc{color:#e0141e;font-weight:600}
+  .mr-panel{position:relative;width:330px;max-width:calc(100% - 70px);margin:0 34px;border:1px solid #333;border-radius:8px;background:#fff;padding:12px 12px 14px;font-size:12px}
+  .mr-head{display:flex;justify-content:space-between;font-weight:600;font-size:13px;margin-bottom:16px}
+  .mr-meta{display:flex;justify-content:space-between;color:#666;font-size:11px}
+  .mr-teams{margin:4px 0 8px;line-height:1.35}
+  .mr-tb{position:relative;width:100%;border-collapse:collapse;margin-top:8px;font-size:11.5px;table-layout:fixed}
+  .mr-tb th,.mr-tb td{border:1px solid #ccc;text-align:center;padding:5px 3px;font-weight:400}
+  .mr-tb th{background:#efefef;font-weight:600}
+  .mr-cap{color:#666;font-size:12px;margin:10px 34px 0}
+
+  /* ---------- Table of contents ---------- */
+  nav.toc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 22px 20px;margin-top:0}
+  nav.toc .toc-title{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+  nav.toc .toc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  nav.toc .toc-group{border:1px solid var(--line);border-top:3px solid var(--brand);border-radius:8px;padding:10px 12px 8px;background:#fbfbfd}
+  nav.toc .toc-group h4{margin:0 0 6px;font-size:14px;color:var(--ink)}
+  nav.toc a{display:flex;align-items:center;gap:8px;padding:5px 6px;margin:0 -6px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:13.5px}
+  nav.toc a:hover{background:#efeef3}
+  nav.toc a .n{flex:0 0 22px;height:22px;border-radius:50%;background:#efeef3;color:var(--brand);font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  nav.toc a:hover .n{background:var(--brand);color:#fff}
+  @media(max-width:1000px){nav.toc .toc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Early Payout (EP) — Bet slip, Odds Page, Single Match, My Bets, Match results</h1>
+</header>
+<main>
+
+
+<nav class="toc">
+  <div class="toc-title">Contents</div>
+  <div class="toc-grid">
+    <div class="toc-group"><h4>Bet slip</h4><a href="#rule"><span class="n">1</span>Rules</a><a href="#screens"><span class="n">2</span>Screens</a></div>
+    <div class="toc-group"><h4>Odds Page</h4><a href="#odds-rule"><span class="n">3</span>Rules</a><a href="#odds-screens"><span class="n">4</span>Screens</a></div>
+    <div class="toc-group"><h4>Single match</h4><a href="#sm-rule"><span class="n">5</span>Rules</a><a href="#sm-screens"><span class="n">6</span>Screens</a></div>
+    <div class="toc-group"><h4>My Bets</h4><a href="#mb-rule"><span class="n">7</span>Rules</a><a href="#mb-screens"><span class="n">8</span>Screens</a></div>
+    <div class="toc-group"><h4>Match results</h4><a href="#mr-rule"><span class="n">9</span>Rules</a><a href="#mr-screens"><span class="n">10</span>Screens</a></div>
+  </div>
+</nav>
+
+<h2 id="rule">1. Bet slip rules</h2>
+<div class="rule">
+  <h3><span class="num">1</span>Betting flow | How the EP tag is displayed</h3>
+  <p style="margin:6px 0 0">Tag format: <code>EP · {N}UP</code> &nbsp;— example in design: <span class="ep" style="font-size:11px;line-height:17px">EP · 2UP</span></p>
+  <ol>
+    <li><b>Betslip selection card:</b> show the <code>EP · {N}UP</code> tag after the bet type (market) name. The format is the same as the EP tag shown on the market header on the Single match page.</li>
+    <li><b>Bet placed (Confirm bet):</b> in the bet details, show the same <code>EP · {N}UP</code> tag after the bet type (market) name.</li>
+    <li><b>Selections that are not eligible for EP</b> (e.g. <i>Draw</i>) and regular markets: <b>do not</b> show the EP tag on the card.</li>
+    <li><b>“EP” and “UP” are fixed abbreviations</b> and must not be translated in any language.</li>
+  </ol>
+</div>
+
+<h2 id="screens">2. Bet slip Screens</h2>
+<div class="screens">
+
+<!-- ============ 1 ============ -->
+<section class="state" id="s1">
+  <div>
+    <div class="label">Screen 1 · Betslip expanded</div>
+    <div class="phone">
+      <div class="ph-top"><div class="ph-row"><div class="ph-logo"></div><div class="ph-user">userid_4195641<br>⟳ 9,144.49 USD</div></div>
+        <div class="ph-nav"><span>⌂ Home</span><span class="ic"></span><span class="ic"></span><span class="ic"></span></div></div>
+      <div class="ph-page"></div>
+      <div class="sheet">
+        <div class="bs-head"><span class="bs-count">1</span>Betslip ⌄<span class="sp"></span><span class="ico"></span><span class="ico sq"></span></div>
+        <div class="tabs"><div class="on">Single</div><div>Combo</div><div>System</div></div>
+        <div class="card">
+          <div class="ev"><span>⊕ Manchester United - Liverpool</span><span>✕</span></div>
+          <div class="mk"><div>Match Result <span class="ep">EP · 2UP<i class="pin" style="--len:120px">1</i></span><div class="sel">Manchester United</div></div><div class="odds">1.35<small>DEC</small></div></div>
+          <div class="stake"><span>Stake</span><u>MAX</u></div>
+        </div>
+        <div class="quick"><div>+5</div><div>+10</div><div>+20</div><div>+50</div></div>
+        <div class="line"><span>Potential win</span><b>0.00 USD</b></div>
+        <div class="btn">Place Bet 0 USD</div>
+        <div class="bal">Available Balance &nbsp;9,144.49 USD</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="state" id="s2">
+  <div>
+    <div class="label">Screen 2 · Stake entered</div>
+    <div class="phone">
+      <div class="ph-top"><div class="ph-row"><div class="ph-logo"></div><div class="ph-user">userid_4195641<br>⟳ 9,144.49 USD</div></div>
+        <div class="ph-nav"><span>⌂ Home</span><span class="ic"></span><span class="ic"></span><span class="ic"></span></div></div>
+      <div class="ph-page"></div>
+      <div class="sheet">
+        <div class="bs-head"><span class="bs-count">1</span>Betslip ⌄<span class="sp"></span><span class="ico"></span><span class="ico sq"></span></div>
+        <div class="tabs"><div class="on">Single</div><div>Combo</div><div>System</div></div>
+        <div class="card">
+          <div class="ev"><span>⊕ Manchester United - Liverpool</span><span>✕</span></div>
+          <div class="mk"><div>Match Result <span class="ep">EP · 2UP</span><div class="sel">Manchester United</div></div><div class="odds">1.35<small>DEC</small></div></div>
+          <div class="stake focus"><span>100|</span><u>MAX</u></div>
+          <div class="helper">Potential win: 135.00 USD</div>
+        </div>
+        <div class="quick"><div>+5</div><div>+10</div><div>+20</div><div>+50</div></div>
+        <div class="line"><span>Potential win</span><b>135.00 USD</b></div>
+        <div class="btn">Place Bet 100 USD</div>
+        <div class="bal">Available Balance &nbsp;9,144.49 USD</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="state" id="s3">
+  <div>
+    <div class="label">Screen 3 · Placing</div>
+    <div class="phone">
+      <div class="ph-top"><div class="ph-row"><div class="ph-logo"></div><div class="ph-user">userid_4195641<br>⟳ 9,144.49 USD</div></div>
+        <div class="ph-nav"><span>⌂ Home</span><span class="ic"></span><span class="ic"></span><span class="ic"></span></div></div>
+      <div class="ph-page"></div>
+      <div class="sheet">
+        <div class="bs-head"><span class="bs-count">1</span>Betslip ⌄<span class="sp"></span><span class="ico"></span><span class="ico sq"></span></div>
+        <div class="tabs"><div class="on">Single</div><div>Combo</div><div>System</div></div>
+        <div class="card">
+          <div class="ev"><span>⊕ Manchester United - Liverpool</span><span>✕</span></div>
+          <div class="mk"><div>Match Result <span class="ep">EP · 2UP</span><div class="sel">Manchester United</div></div><div class="odds">1.35<small>DEC</small></div></div>
+          <div class="stake focus"><span>100|</span><u>MAX</u></div>
+          <div class="helper">Potential win: 135.00 USD</div>
+        </div>
+        <div class="quick"><div>+5</div><div>+10</div><div>+20</div><div>+50</div></div>
+        <div class="line"><span>Potential win</span><b>135.00 USD</b></div>
+        <div class="btn dis"><span class="spin"></span>Placing ...</div>
+        <div class="bal">Available Balance &nbsp;9,144.49 USD</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="state" id="s4">
+  <div>
+    <div class="label">Screen 4 · Bets placed (success)</div>
+    <div class="phone">
+      <div class="ph-top"><div class="ph-row"><div class="ph-logo"></div><div class="ph-user">userid_4195641<br>⟳ 9,144.49 USD</div></div>
+        <div class="ph-nav"><span>⌂ Home</span><span class="ic"></span><span class="ic"></span><span class="ic"></span></div></div>
+      <div class="ph-page" style="height:150px"></div>
+      <div class="banner b-ok"><span class="dot"></span>Bets placed</div>
+      <div class="sheet">
+        <div class="card">
+          <div class="mk"><div><div class="sel">Manchester United</div>Match Result <span class="ep">EP · 2UP<i class="pin" style="--len:120px">1</i></span><div class="sub">Manchester United - Liverpool</div></div><div class="odds">1.35<small>DEC</small></div></div>
+          <div class="two"><div><span class="sub">Stake</span><br><b>100 USD</b></div><div><span class="sub">Potential win</span><br><b>135.00 USD</b></div></div>
+        </div>
+        <div class="line"><span>Total stake (1 bets)</span><span>100 USD</span></div>
+        <div class="line"><span>Potential win</span><b>135.00 USD</b></div>
+        <div class="btn out">Reuse Selections</div>
+        <div class="btn">Done</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="state" id="s5">
+  <div>
+    <div class="label">Screen 5 · Bets are being processed (pending)</div>
+    <div class="phone">
+      <div class="ph-top"><div class="ph-row"><div class="ph-logo"></div><div class="ph-user">userid_4195641<br>⟳ 9,144.49 USD</div></div>
+        <div class="ph-nav"><span>⌂ Home</span><span class="ic"></span><span class="ic"></span><span class="ic"></span></div></div>
+      <div class="ph-page" style="height:200px"></div>
+      <div class="banner b-info"><span class="dot"></span>Bets are being processed</div>
+      <div class="sheet">
+        <div class="card">
+          <div class="mk"><div><div class="sel">Manchester United</div>Match Result <span class="ep">EP · 2UP</span><div class="sub">Manchester United - Liverpool</div></div><div class="odds">1.35<small>DEC</small></div></div>
+          <div class="msg info"><span class="dot"></span><span>This bet is being processed. Please check in My Bets later.</span></div>
+        </div>
+        <div class="btn" style="margin-top:14px">Done</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="state" id="s6">
+  <div>
+    <div class="label">Screen 6 · Bets not placed (failed)</div>
+    <div class="phone">
+      <div class="ph-top"><div class="ph-row"><div class="ph-logo"></div><div class="ph-user">userid_4195641<br>⟳ 9,144.49 USD</div></div>
+        <div class="ph-nav"><span>⌂ Home</span><span class="ic"></span><span class="ic"></span><span class="ic"></span></div></div>
+      <div class="ph-page" style="height:190px"></div>
+      <div class="banner b-warn"><span class="dot"></span>Bets not placed</div>
+      <div class="sheet">
+        <div class="card warn">
+          <div class="mk"><div><div class="sel">Ipswich Town (1.5)</div>Handicap [1-0] <span class="ep">EP · 2UP</span><div class="sub">Sport Recife PE - Juventude RS</div></div><div class="odds"><span class="up">▲ 1.75</span><small>DEC</small></div></div>
+          <div class="msg warn"><span class="dot"></span><span>Odds has changed from 1.23 to 1.75.</span></div>
+        </div>
+        <div class="btn out" style="margin-top:14px">⟳ Retry Bet</div>
+        <div class="btn">Done</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+
+
+<h2 id="odds-rule">3. Odds Page Rules</h2>
+<div class="rule">
+  <p style="margin:0 0 10px">Show the EP icon on the Events tab of the Sports page. EP markets must be bet from the Single match page.</p>
+
+  <h3><span class="num">1</span>EP icon <span style="color:var(--muted);font-size:13px;font-weight:400">(screen: A-2)</span></h3>
+  <ol>
+    <li><b>Position:</b> on the event card, right after the kick-off time (Featured Bar area), e.g. <code>Tomorrow 20:45</code> <span class="op-ep" style="font-size:10px;line-height:13px">EP</span>.</li>
+    <li><b>Show when:</b> the player is EP-eligible <b>and</b> the currently selected Bet type supports EP <b>and</b> the event has an EP market for that Bet type.</li>
+    <li><b>Bet type that does not support EP</b> (e.g. <i>Total</i>, see A-4): <b>do not</b> show the EP icon on any event card.</li>
+    <li>The EP icon is still shown when the player's EP quota is used up.</li>
+    <li>Same rule for Soccer and Basketball.</li>
+  </ol>
+
+  <h3 style="margin-top:16px"><span class="num">2</span>Odds display <span style="color:var(--muted);font-size:13px;font-weight:400">(screens: A-1, A-2)</span></h3>
+  <ol>
+    <li>The Odds page shows <b>regular market odds only</b>; EP market odds are not shown on this page.</li>
+    <li>The Bet Type filter does <b>not</b> get an EP option.</li>
+    <li>Any selection added to the Betslip from this page is a <b>regular market</b> selection.</li>
+  </ol>
+
+  <h3 style="margin-top:16px"><span class="num">3</span>Do not show EP icon <span style="color:var(--muted);font-size:13px;font-weight:400">(screen: A-1)</span></h3>
+  <ol>
+    <li>Do not show the EP icon when the player is <b>not EP-eligible</b>, <b>not logged in</b>, or has <b>no cust ID</b>.</li>
+    <li>All other content of the event card stays unchanged.</li>
+  </ol>
+
+  <h3 style="margin-top:16px"><span class="num">4</span>Sort &amp; Filter: Event Features <span style="color:var(--muted);font-size:13px;font-weight:400">(screen: A-3)</span></h3>
+  <ol>
+    <li>Add an <b>“Early Payout”</b> option to <i>Event Features</i>, placed <b>after Cash Out</b>. Its icon is the same EP icon used on the event card.</li>
+    <li>Multi-select and reset behave the same as the existing options.</li>
+    <li>Hide this option when the player is not EP-eligible, not logged in, or has no cust ID.</li>
+    <li>When checked, list only events that have an EP market. Tapping an event card opens the Single match page for betting.</li>
+  </ol>
+
+  <h3 style="margin-top:16px"><span class="num">5</span>Events tab only <span style="color:var(--muted);font-size:13px;font-weight:400">(screen: A-2)</span></h3>
+  <ol>
+    <li>The EP icon and the EP filter apply to the <b>Events</b> tab only.</li>
+    <li>The <b>Combos</b>, <b>Competitions</b> and <b>Outrights</b> tabs do not show the EP icon and do not offer the EP filter.</li>
+  </ol>
+</div>
+
+<h2 id="odds-screens">4. Odds Page Screens</h2>
+<div class="screens">
+<section class="state"><div><div class="label">A-1 · Not EP-eligible / not logged in: no EP icon</div><div class="phone">
+      <div class="ph-top"><div class="ph-row"><div class="ph-logo"></div><div class="ph-user">demo_player<br>⟳ 1,000.00 USD</div></div>
+        <div class="ph-nav"><span>⌂</span><span>((•))</span><span>⚽ Sports</span><span class="ic"></span></div></div>
+      <div class="op-sports">⚽ Football ⌄<span class="sp"></span><span class="ib"></span><span class="ib"></span><span class="ib"></span></div>
+      <div class="op-tabs"><span class="on">Events</span><span>Combos</span><span>Competitions</span><span>Outrights</span></div>
+      <div class="op-chips"><span class="on">All</span><span>Demo Cup</span><span>Demo League</span><span>Friendly</span></div>
+      <div class="op-filters"><span>Match Result ⌄</span><span>◷ Today ⌄</span><span class="sp"></span><span>☰</span></div><div class="op-lg"><span>+ Demo Football League</span><span class="cols"><span>1</span><span>X</span><span>2</span></span></div><div class="op-ev"><i class="pin-l">3</i><div><div class="t">Tomorrow 20:45</div><div class="tm">Team A<br>Team B</div></div><div class="op-odds"><div>1.90</div><div>3.50</div><div>4.10</div></div></div><div class="op-ev"><div><div class="t">Tomorrow 20:45</div><div class="tm">Team C<br>Team D</div></div><div class="op-odds"><div>1.90</div><div>3.50</div><div>4.10</div></div></div><div class="op-lg"><span>+ Demo Football League</span><span class="cols"><span>1</span><span>X</span><span>2</span></span></div><div class="op-ev"><div><div class="t">Tomorrow 20:45</div><div class="tm">Team A<br>Team B</div></div><div class="op-odds"><div>1.90</div><div>3.50</div><div>4.10</div></div></div>
+    </div></div></section>
+<section class="state"><div><div class="label">A-2 · Bet type supports EP: show EP icon</div><div class="phone">
+      <div class="ph-top"><div class="ph-row"><div class="ph-logo"></div><div class="ph-user">demo_player<br>⟳ 1,000.00 USD</div></div>
+        <div class="ph-nav"><span>⌂</span><span>((•))</span><span>⚽ Sports</span><span class="ic"></span></div></div>
+      <div class="op-sports">⚽ Football ⌄<span class="sp"></span><span class="ib"></span><span class="ib"></span><span class="ib"></span></div>
+      <div class="op-tabs"><span class="on">Events<i class="pin-l">5</i></span><span>Combos</span><span>Competitions</span><span>Outrights</span></div>
+      <div class="op-chips"><span class="on">All</span><span>Demo Cup</span><span>Demo League</span><span>Friendly</span></div>
+      <div class="op-filters"><span>Match Result ⌄</span><span>◷ Today ⌄</span><span class="sp"></span><span>☰</span></div><div class="op-lg"><span>+ Demo Football League</span><span class="cols"><span>1</span><span>X</span><span>2</span></span></div><div class="op-ev"><i class="pin-l">1</i><i class="pin-r">2</i><div><div class="t">Tomorrow 20:45<span class="op-ep">EP</span></div><div class="tm">Team A<br>Team B</div></div><div class="op-odds"><div>1.35</div><div>3.20</div><div>4.00</div></div></div><div class="op-ev"><div><div class="t">Tomorrow 20:45</div><div class="tm">Team C<br>Team D</div></div><div class="op-odds"><div>1.90</div><div>3.50</div><div>4.10</div></div></div><div class="op-lg"><span>+ Demo Football League</span><span class="cols"><span>1</span><span>X</span><span>2</span></span></div><div class="op-ev"><div><div class="t">Tomorrow 20:45</div><div class="tm">Team A<br>Team B</div></div><div class="op-odds"><div>1.90</div><div>3.50</div><div>4.10</div></div></div>
+    </div></div></section>
+<section class="state"><div><div class="label">A-3 · Sort &amp; Filter: Event Features adds Early Payout</div><div class="phone">
+      <div class="ph-top"><div class="ph-row"><div class="ph-logo"></div><div class="ph-user">demo_player<br>⟳ 1,000.00 USD</div></div>
+        <div class="ph-nav"><span>⌂</span><span>((•))</span><span>⚽ Sports</span><span class="ic"></span></div></div>
+      <div class="op-dim"><div class="op-sports">⚽ Football ⌄<span class="sp"></span><span class="ib"></span><span class="ib"></span><span class="ib"></span></div>
+      <div class="op-tabs"><span class="on">Events</span><span>Combos</span><span>Competitions</span><span>Outrights</span></div>
+      <div class="op-chips"><span class="on">All</span><span>Demo Cup</span><span>Demo League</span><span>Friendly</span></div>
+      <div class="op-filters"><span>Main markets ⌄</span><span>◷ Today ⌄</span><span class="sp"></span><span>☰</span></div><div class="op-lg"><span>+ Demo Football League</span><span class="cols"><span>1</span><span>X</span><span>2</span></span></div><div class="op-ev"><div><div class="t">Tomorrow 20:45<span class="op-ep">EP</span></div><div class="tm">Team A<br>Team B</div></div><div class="op-odds"><div></div><div></div><div></div></div></div></div><div class="op-sheet"><div class="hd"><b>Filter</b><span>✕</span></div>
+      <div class="sec">Sort By</div>
+      <div class="row">Competitions<span class="rd on"></span></div>
+      <div class="row">Time<span class="rd"></span></div>
+      <div class="sec">Event Features</div>
+      <div class="row">▶ Streaming<span class="cb"></span></div>
+      <div class="row">$ Cash Out<span class="cb"></span></div>
+      <div class="row"><span><span class="op-ep" style="margin:0 4px 0 0">EP</span>Early Payout</span><span class="cb"></span><i class="pin-r">4</i></div>
+    </div>
+    </div></div></section>
+<section class="state"><div><div class="label">A-4 · Bet type does not support EP: no EP icon</div><div class="phone">
+      <div class="ph-top"><div class="ph-row"><div class="ph-logo"></div><div class="ph-user">demo_player<br>⟳ 1,000.00 USD</div></div>
+        <div class="ph-nav"><span>⌂</span><span>((•))</span><span>⚽ Sports</span><span class="ic"></span></div></div>
+      <div class="op-sports">⚽ Football ⌄<span class="sp"></span><span class="ib"></span><span class="ib"></span><span class="ib"></span></div>
+      <div class="op-tabs"><span class="on">Events</span><span>Combos</span><span>Competitions</span><span>Outrights</span></div>
+      <div class="op-chips"><span class="on">All</span><span>Demo Cup</span><span>Demo League</span><span>Friendly</span></div>
+      <div class="op-filters"><span>Total ⌄</span><span>◷ Today ⌄</span><span class="sp"></span><span>☰</span></div><div class="op-lg"><span>+ Demo Football League</span><span class="cols"><span>Over</span><span>Under</span></span></div><div class="op-ev"><div><div class="t">Tomorrow 20:45</div><div class="tm">Team A<br>Team B</div></div><div class="op-odds two"><div><small>o 194.5</small>1.90</div><div><small>u 194.5</small>3.50</div></div></div><div class="op-ev"><div><div class="t">Tomorrow 20:45</div><div class="tm">Team C<br>Team D</div></div><div class="op-odds two"><div><small>o 194.5</small>1.90</div><div><small>u 194.5</small>3.50</div></div></div><div class="op-lg"><span>+ Demo Football League</span><span class="cols"><span>Over</span><span>Under</span></span></div><div class="op-ev"><div><div class="t">Tomorrow 20:45</div><div class="tm">Team A<br>Team B</div></div><div class="op-odds two"><div><small>o 194.5</small>1.90</div><div><small>u 194.5</small>3.50</div></div></div>
+    </div></div></section>
+</div>
+
+
+
+<h2 id="sm-rule">5. Single match rules</h2>
+<div class="rule">
+  <p style="margin:0 0 10px">Red numbered markers (e.g. <span class="num">1</span>) correspond to the markers shown on the screens in section 6. “EP” = Early Payout.</p>
+
+  <h3 id="rule-1"><span class="num">1</span>Bet type &amp; sorting</h3>
+  <p style="margin:10px 0 0"><b>Sorting rules</b></p>
+  <ul>
+    <li>Player is eligible for EP: within the same Bet type, the EP market and the regular market are grouped together and pinned to the top — EP market on top, regular market below.</li>
+    <li>Player is not eligible for EP: EP markets are not shown; Bet types follow the existing order.</li>
+    <li>Applicable tabs: every tab that contains a Bet type supporting EP shows that Bet type’s EP market, using the same sorting rule as above.</li>
+  </ul>
+  <div class="sm-tagcol" style="margin-top:10px"><div class="sm-mkt"><div class="sm-mh"><span class="sm-mt">Match Result</span><span class="ep">EP · 2UP<i class="sm-i">i</i></span><span>⌃</span></div><div class="sm-heads sm-c3"><span>England</span><span>Draw</span><span>Spain</span></div><div class="sm-odds sm-c3"><div class="sm-odd"><span class="op-ep">EP</span><span class="pr">2.09</span></div><div class="sm-odd"><span class="pr">2.09</span></div><div class="sm-odd"><span class="op-ep">EP</span><span class="pr">2.09</span></div></div></div><div class="sm-mkt"><div class="sm-mh"><span class="sm-mt">Match Result</span><span>⌃</span></div><div class="sm-heads sm-c3"><span>England</span><span>Draw</span><span>Spain</span></div><div class="sm-odds sm-c3"><div class="sm-odd"><span class="pr">2.09</span></div><div class="sm-odd"><span class="pr">2.09</span></div><div class="sm-odd"><span class="pr">2.09</span></div></div></div></div>
+
+  <h3 id="rule-2" style="margin-top:20px"><span class="num">2</span>EP tag &amp; payout condition</h3>
+  <p style="margin:6px 0 0"><b>Tag format:</b> <code>EP · {N}UP</code></p>
+  <p style="margin:10px 0 0"><b>{N}UP display rules</b></p>
+  <ul>
+    <li>Position: in the Bet type header row; the Bet type name is the same as the regular market’s name.</li>
+    <li>{N}: the payout condition (lead margin) configured per Bet type in the back office, e.g. Soccer 1UP–3UP, Basketball 19UP / 22UP.</li>
+    <li>“EP” and “UP” are fixed abbreviations and are <b>not translated</b> in any language.</li>
+    <li>Tapping the EP tag opens the payout condition Info Popup (see <a href="#rule-3">3</a>).</li>
+  </ul>
+  <p style="margin:10px 0 0"><span class="num w">2-1</span><b>Odds EP badge</b></p>
+  <ul>
+    <li>For EP-applicable selections, an EP badge is shown at the top-left corner of the odds button.</li>
+    <li>Selections that are not EP-applicable (Draw) do not show the EP badge.</li>
+    <li>For Handicap-type Bet types, the EP market shows only one handicap line.</li>
+  </ul>
+  <p style="margin:10px 0 0"><b>Applicable selections (by sport)</b></p>
+  <p style="margin:4px 0 0"><b>Soccer</b></p>
+  <ul>
+    <li>Match Result types: Home and Away are EP-applicable. Draw is not EP-applicable — it settles on the normal match result, can still be bet on normally, and its odds do not show the EP badge.</li>
+    <li>Handicap types: both selections are EP-applicable.</li>
+  </ul>
+  <p style="margin:4px 0 0"><b>Basketball</b></p>
+  <ul>
+    <li>Winner types: both selections are EP-applicable (no Draw selection).</li>
+    <li>Handicap types: both selections are EP-applicable.</li>
+  </ul>
+
+  <h3 id="rule-3" style="margin-top:20px"><span class="num">3</span>Payout condition Info Popup <span style="color:var(--muted);font-size:13px;font-weight:400">(screen: Info Popup expanded)</span></h3>
+  <ul>
+    <li>Tap the EP tag: opens the payout condition Info Popup; the background shows a dark overlay.</li>
+    <li>Tap ✕ at the top right: closes the Info Popup. All other behavior follows the existing Overlay Popup component.</li>
+    <li>Copy: shown per Bet type, see the table below; {N} matches the {N}UP in the EP tag.</li>
+    <li>The tap event must be handled independently (<code>stopPropagation</code>) and must not trigger collapsing the Bet type block.</li>
+  </ul>
+  <p style="margin:10px 0 0"><b>Info Popup copy</b></p>
+  <table>
+    <tr><th>Bet type</th><th>Title</th><th>Description</th></tr>
+    <tr><td>Soccer<br>Match Result / Handicap</td><td>Early Payout · {N} UP</td><td>Get your winnings when your team leads by {N} goals.</td></tr>
+    <tr><td>Basketball<br>Winner / Handicap</td><td>Early Payout · {N} UP</td><td>Get your winnings when your team leads by {N} points.</td></tr>
+  </table>
+  <p style="margin:6px 0 0;color:var(--muted);font-size:13px">• When {N} is 1, use the singular: goal / point.</p>
+
+  <h3 id="rule-4" style="margin-top:20px"><span class="num">4</span>Selecting an EP selection <span style="color:var(--muted);font-size:13px;font-weight:400">(screen: Single match_Selected)</span></h3>
+  <ul>
+    <li>Tap odds in an EP market: the selection shows the selected state and is added to the Betslip; the collapsed Betslip bar appears at the bottom of the screen.</li>
+    <li>Selecting Draw: can be added to the Betslip normally; Early Payout does not apply, and the Betslip does not show the EP badge.</li>
+  </ul>
+
+  <h3 id="rule-5" style="margin-top:20px"><span class="num">5</span>EP market display conditions <span style="color:var(--muted);font-size:13px;font-weight:400">(screens: Single match, No EP state)</span></h3>
+  <ul>
+    <li>Player is eligible for EP: EP markets are shown; see <a href="#rule-1">1 Bet type &amp; sorting</a>.</li>
+    <li>EP quota used up: EP markets are still shown.</li>
+    <li>Player is not eligible for EP or not logged in: EP markets are not shown; only regular markets are shown.</li>
+    <li>EP market Suspended / Closed: displayed the same way as regular markets.</li>
+    <li>Applicable sports: Soccer and Basketball, same rules.</li>
+  </ul>
+</div>
+
+<h2 id="sm-screens">6. Single match Screens</h2>
+<h3 class="o-sub">Football</h3>
+<div class="o-grid">
+<div class="o-card"><div class="o-cl">EP tag display</div><div class="o-cb"><div class="o-tagcol"><div class="o-mkt"><div class="o-mh"><span class="o-mt">Match Result</span><span class="o-eptag">EP · 2UP<i>i</i></span><span class="o-chev">⌃</span></div><div class="o-heads o-c3"><span>Man Utd</span><span>Draw</span><span>Liverpool</span></div><div class="o-row o-c3"><div class="o-odd"><b class="o-epb">EP</b><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><b class="o-epb">EP</b><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Match Result - 1st Half</span><span class="o-eptag">EP · 2UP<i>i</i></span><span class="o-chev">⌃</span></div><div class="o-heads o-c3"><span>Man Utd</span><span>Draw</span><span>Liverpool</span></div><div class="o-row o-c3"><div class="o-odd"><b class="o-epb">EP</b><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><b class="o-epb">EP</b><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Handicap</span><span class="o-eptag">EP · 2UP<i>i</i></span><span class="o-chev">⌃</span></div><div class="o-heads o-c2"><span>Man Utd</span><span>Liverpool</span></div><div class="o-row o-c2"><div class="o-odd"><b class="o-epb">EP</b><span class="o-ln">-0.5</span><span class="o-pr">2.09</span></div><div class="o-odd"><b class="o-epb">EP</b><span class="o-ln">+0.5</span><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Handicap - 1st Half</span><span class="o-eptag">EP · 2UP<i>i</i></span><span class="o-chev">⌃</span></div><div class="o-heads o-c2"><span>Man Utd</span><span>Liverpool</span></div><div class="o-row o-c2"><div class="o-odd"><b class="o-epb">EP</b><span class="o-ln">-0.5</span><span class="o-pr">2.09</span></div><div class="o-odd"><b class="o-epb">EP</b><span class="o-ln">+0.5</span><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Handicap - 2nd Half</span><span class="o-eptag">EP · 2UP<i>i</i></span><span class="o-chev">⌃</span></div><div class="o-heads o-c2"><span>Man Utd</span><span>Liverpool</span></div><div class="o-row o-c2"><div class="o-odd"><b class="o-epb">EP</b><span class="o-ln">-0.5</span><span class="o-pr">2.09</span></div><div class="o-odd"><b class="o-epb">EP</b><span class="o-ln">+0.5</span><span class="o-pr">2.09</span></div></div></div></div></div></div>
+<div class="o-card"><div class="o-cl">Eligible for EP: EP market shown by default</div><div class="o-cb">
+<div class="o-phone">
+  <div class="o-top">
+    <div class="o-logo">◔</div>
+    <div class="o-acct"><div>userid_4195641</div><div>⟳ 9,144.49 USD</div></div>
+  </div>
+  <div class="o-league"><span>‹ <svg width="14" height="10" viewBox="0 0 60 40" style="vertical-align:-1px"><rect width="60" height="40" fill="#012169"/><path d="M0,0 60,40M60,0 0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 60,40M60,0 0,40" stroke="#C8102E" stroke-width="3"/><path d="M30,0v40M0,20h60" stroke="#fff" stroke-width="12"/><path d="M30,0v40M0,20h60" stroke="#C8102E" stroke-width="7"/></svg> <b>England Premier League</b></span><span class="o-ib">⇄</span><span class="o-ib">▤</span></div>
+  <div class="o-tog"><div class="o-seg"><span class="o-on">▦</span><span>▥</span></div><span class="o-pin">✎</span></div>
+  <div class="o-hero">
+    <div class="o-team"><span class="o-crest o-mu">●</span><div>Manchester United</div></div>
+    <div class="o-ko">Tomorrow 20:45</div>
+    <div class="o-team"><span class="o-crest o-lfc">♞</span><div>Liverpool</div></div>
+  </div>
+  <div class="o-tabs"><span class="o-on">Main</span><span class="">Bet Builder</span><span class="">Halves</span><span class="">Totals</span><span class="">Corn</span><span class="o-collapse">⌃</span></div>
+  <div class="o-mkts"><div class="o-mkt"><span class="o-mk o-mk-left" style="top:50%">1</span><div class="o-mh"><span class="o-mt">Match Result</span><span class="o-eptag">EP · 2UP<i>i</i><span class="o-mk o-mk-right" style="top:50%">2</span></span><span class="o-chev">⌃</span></div><div class="o-heads o-c3"><span>England</span><span>Draw</span><span>Spain</span></div><div class="o-row o-c3"><div class="o-odd"><b class="o-epb">EP</b><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><b class="o-epb">EP</b><span class="o-pr">2.09</span><span class="o-mk o-mk-right" style="top:50%">2-1</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Match Result</span><span class="o-chev">⌃</span></div><div class="o-heads o-c3"><span>Man Utd</span><span>Draw</span><span>Liverpool</span></div><div class="o-row o-c3"><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Double Chance</span><span class="o-chev">⌃</span></div><div class="o-heads o-c3"><span>Home or Draw</span><span>Home or Away</span><span>Away or Draw</span></div><div class="o-row o-c3"><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Total</span><span class="o-chev">⌃</span></div><div class="o-heads o-c2"><span>Over</span><span>Under</span></div></div></div>
+  
+</div></div></div>
+<div class="o-card"><div class="o-cl">Select EP selection (added to Betslip)</div><div class="o-cb">
+<div class="o-phone">
+  <div class="o-top">
+    <div class="o-logo">◔</div>
+    <div class="o-acct"><div>userid_4195641</div><div>⟳ 9,144.49 USD</div></div>
+  </div>
+  <div class="o-league"><span>‹ <svg width="14" height="10" viewBox="0 0 60 40" style="vertical-align:-1px"><rect width="60" height="40" fill="#012169"/><path d="M0,0 60,40M60,0 0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 60,40M60,0 0,40" stroke="#C8102E" stroke-width="3"/><path d="M30,0v40M0,20h60" stroke="#fff" stroke-width="12"/><path d="M30,0v40M0,20h60" stroke="#C8102E" stroke-width="7"/></svg> <b>England Premier League</b></span><span class="o-ib">⇄</span><span class="o-ib">▤</span></div>
+  <div class="o-tog"><div class="o-seg"><span class="o-on">▦</span><span>▥</span></div><span class="o-pin">✎</span></div>
+  <div class="o-hero">
+    <div class="o-team"><span class="o-crest o-mu">●</span><div>Manchester United</div></div>
+    <div class="o-ko">Tomorrow 20:45</div>
+    <div class="o-team"><span class="o-crest o-lfc">♞</span><div>Liverpool</div></div>
+  </div>
+  <div class="o-tabs"><span class="o-on">Main</span><span class="">Bet Builder</span><span class="">Halves</span><span class="">Totals</span><span class="">Corn</span><span class="o-collapse">⌃</span></div>
+  <div class="o-mkts"><div class="o-mkt"><div class="o-mh"><span class="o-mt">Match Result</span><span class="o-eptag">EP · 2UP<i>i</i></span><span class="o-chev">⌃</span></div><div class="o-heads o-c3"><span>England</span><span>Draw</span><span>Spain</span></div><div class="o-row o-c3"><div class="o-odd o-sel"><b class="o-epb">EP</b><span class="o-pr">2.09</span><span class="o-mk o-mk-left" style="top:50%">4</span></div><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><b class="o-epb">EP</b><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Match Result</span><span class="o-chev">⌃</span></div><div class="o-heads o-c3"><span>Man Utd</span><span>Draw</span><span>Liverpool</span></div><div class="o-row o-c3"><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Double Chance</span><span class="o-chev">⌃</span></div><div class="o-heads o-c3"><span>Home or Draw</span><span>Home or Away</span><span>Away or Draw</span></div><div class="o-row o-c3"><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Total</span><span class="o-chev">⌃</span></div><div class="o-heads o-c2"><span>Over</span><span>Under</span></div></div></div>
+  <div class="o-betslip"><span class="o-mk o-mk-left" style="top:50%">4</span><span class="o-bc">1</span><b>Single</b><span class="o-chev">⌃</span></div>
+</div></div></div>
+<div class="o-card"><div class="o-cl">Info Popup expanded (tap the EP tag)</div><div class="o-cb">
+<div class="o-phone">
+  <div class="o-top">
+    <div class="o-logo">◔</div>
+    <div class="o-acct"><div>userid_4195641</div><div>⟳ 9,144.49 USD</div></div>
+  </div>
+  <div class="o-league"><span>‹ <svg width="14" height="10" viewBox="0 0 60 40" style="vertical-align:-1px"><rect width="60" height="40" fill="#012169"/><path d="M0,0 60,40M60,0 0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 60,40M60,0 0,40" stroke="#C8102E" stroke-width="3"/><path d="M30,0v40M0,20h60" stroke="#fff" stroke-width="12"/><path d="M30,0v40M0,20h60" stroke="#C8102E" stroke-width="7"/></svg> <b>England Premier League</b></span><span class="o-ib">⇄</span><span class="o-ib">▤</span></div>
+  <div class="o-tog"><div class="o-seg"><span class="o-on">▦</span><span>▥</span></div><span class="o-pin">✎</span></div>
+  <div class="o-hero">
+    <div class="o-team"><span class="o-crest o-mu">●</span><div>Manchester United</div></div>
+    <div class="o-ko">Tomorrow 20:45</div>
+    <div class="o-team"><span class="o-crest o-lfc">♞</span><div>Liverpool</div></div>
+  </div>
+  <div class="o-tabs"><span class="o-on">Main</span><span class="">Bet Builder</span><span class="">Halves</span><span class="">Totals</span><span class="">Corn</span><span class="o-collapse">⌃</span></div>
+  <div class="o-mkts"><div class="o-mkt"><div class="o-mh"><span class="o-mt">Match Result</span><span class="o-eptag">EP · 2UP<i>i</i></span><span class="o-chev">⌃</span></div><div class="o-heads o-c3"><span>England</span><span>Draw</span><span>Spain</span></div><div class="o-row o-c3"><div class="o-odd"><b class="o-epb">EP</b><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><b class="o-epb">EP</b><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Match Result</span><span class="o-chev">⌃</span></div><div class="o-heads o-c3"><span>Man Utd</span><span>Draw</span><span>Liverpool</span></div><div class="o-row o-c3"><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Double Chance</span><span class="o-chev">⌃</span></div><div class="o-heads o-c3"><span>Home or Draw</span><span>Home or Away</span><span>Away or Draw</span></div><div class="o-row o-c3"><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Total</span><span class="o-chev">⌃</span></div><div class="o-heads o-c2"><span>Over</span><span>Under</span></div></div></div>
+  <div class="o-dim"></div><div class="o-popup"><span class="o-mk o-mk-left" style="top:50%">3</span><div class="o-pt"><b>Early payout - 2UP</b><span>✕</span></div><div class="o-pb">Get your winnings when your team leads by {N} goals.</div></div>
+</div></div></div>
+<div class="o-card"><div class="o-cl">No EP state (not eligible / not logged in)</div><div class="o-cb">
+<div class="o-phone">
+  <div class="o-top">
+    <div class="o-logo">◔</div>
+    <div class="o-acct"><div>userid_4195641</div><div>⟳ 9,144.49 USD</div></div>
+  </div>
+  <div class="o-league"><span>‹ <svg width="14" height="10" viewBox="0 0 60 40" style="vertical-align:-1px"><rect width="60" height="40" fill="#012169"/><path d="M0,0 60,40M60,0 0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 60,40M60,0 0,40" stroke="#C8102E" stroke-width="3"/><path d="M30,0v40M0,20h60" stroke="#fff" stroke-width="12"/><path d="M30,0v40M0,20h60" stroke="#C8102E" stroke-width="7"/></svg> <b>England Premier League</b></span><span class="o-ib">⇄</span><span class="o-ib">▤</span></div>
+  <div class="o-tog"><div class="o-seg"><span class="o-on">▦</span><span>▥</span></div><span class="o-pin">✎</span></div>
+  <div class="o-hero">
+    <div class="o-team"><span class="o-crest o-mu">●</span><div>Manchester United</div></div>
+    <div class="o-ko">Tomorrow 20:45</div>
+    <div class="o-team"><span class="o-crest o-lfc">♞</span><div>Liverpool</div></div>
+  </div>
+  <div class="o-tabs"><span class="o-on">Main</span><span class="">Bet Builder</span><span class="">Halves</span><span class="">Totals</span><span class="">Corn</span><span class="o-collapse">⌃</span></div>
+  <div class="o-mkts"><div class="o-mkt"><span class="o-mk o-mk-left" style="top:50%">5</span><div class="o-mh"><span class="o-mt">Match Result</span><span class="o-chev">⌃</span></div><div class="o-heads o-c3"><span>Man Utd</span><span>Draw</span><span>Liverpool</span></div><div class="o-row o-c3"><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Double Chance</span><span class="o-chev">⌃</span></div><div class="o-heads o-c3"><span>Home or Draw</span><span>Home or Away</span><span>Away or Draw</span></div><div class="o-row o-c3"><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Total</span><span class="o-chev">⌃</span></div><div class="o-heads o-c2"><span>Over</span><span>Under</span></div><div class="o-row o-c2"><div class="o-odd"><span class="o-ln">o 2.5</span><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-ln">u 2.5</span><span class="o-pr">2.09</span></div></div><div class="o-row o-c2"><div class="o-odd"><span class="o-ln">o 2.25</span><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-ln">u 2.25</span><span class="o-pr">2.09</span></div></div><div class="o-row o-c2"><div class="o-odd"><span class="o-ln">o 2.75</span><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-ln">u 2.75</span><span class="o-pr">2.09</span></div></div></div></div>
+  
+</div></div></div>
+</div>
+<h3 class="o-sub">Basketball</h3>
+<div class="o-grid">
+<div class="o-card"><div class="o-cl">EP tag display</div><div class="o-cb"><div class="o-tagcol"><div class="o-mkt"><div class="o-mh"><span class="o-mt">Winner</span><span class="o-eptag">EP · 19UP<i>i</i></span><span class="o-chev">⌃</span></div><div class="o-heads o-c2"><span>Team A</span><span>Team B</span></div><div class="o-row o-c2"><div class="o-odd"><b class="o-epb">EP</b><span class="o-pr">1.85</span></div><div class="o-odd"><b class="o-epb">EP</b><span class="o-pr">1.85</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Winner - 1st Half</span><span class="o-eptag">EP · 19UP<i>i</i></span><span class="o-chev">⌃</span></div><div class="o-heads o-c2"><span>Team A</span><span>Team B</span></div><div class="o-row o-c2"><div class="o-odd"><b class="o-epb">EP</b><span class="o-pr">1.85</span></div><div class="o-odd"><b class="o-epb">EP</b><span class="o-pr">1.85</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Handicap</span><span class="o-eptag">EP · 22UP<i>i</i></span><span class="o-chev">⌃</span></div><div class="o-heads o-c2"><span>Team A</span><span>Team B</span></div><div class="o-row o-c2"><div class="o-odd"><b class="o-epb">EP</b><span class="o-ln">-5.5</span><span class="o-pr">2.09</span></div><div class="o-odd"><b class="o-epb">EP</b><span class="o-ln">+5.5</span><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Handicap - 1st Half</span><span class="o-eptag">EP · 22UP<i>i</i></span><span class="o-chev">⌃</span></div><div class="o-heads o-c2"><span>Team A</span><span>Team B</span></div><div class="o-row o-c2"><div class="o-odd"><b class="o-epb">EP</b><span class="o-ln">-5.5</span><span class="o-pr">2.09</span></div><div class="o-odd"><b class="o-epb">EP</b><span class="o-ln">+5.5</span><span class="o-pr">2.09</span></div></div></div></div></div></div>
+<div class="o-card"><div class="o-cl">Winner (Early Payout)</div><div class="o-cb">
+<div class="o-phone">
+  <div class="o-top">
+    <div class="o-logo">◔</div>
+    <div class="o-acct"><div>userid_4195641</div><div>⟳ 9,144.49 USD</div></div>
+  </div>
+  <div class="o-league"><span>‹ 🌏 <b>Demo Basketball League</b></span><span class="o-ib">⇄</span><span class="o-ib">▤</span></div>
+  <div class="o-tog"><div class="o-seg"><span class="o-on">▦</span><span>▥</span></div><span class="o-pin">✎</span></div>
+  <div class="o-hero">
+    <div class="o-team"><span class="o-crest o-ph">▭</span><div>Team A</div></div>
+    <div class="o-ko">Tomorrow 20:45</div>
+    <div class="o-team"><span class="o-crest o-ph">▭</span><div>Team B</div></div>
+  </div>
+  <div class="o-tabs"><span class="o-on">Main</span><span class="">Quarters</span><span class="">Halves</span><span class="">Totals</span><span class="">Players</span><span class="o-collapse">⌃</span></div>
+  <div class="o-mkts"><div class="o-mkt"><span class="o-mk o-mk-left" style="top:50%">6</span><div class="o-mh"><span class="o-mt">Winner</span><span class="o-eptag">EP · 19UP<i>i</i></span><span class="o-chev">⌃</span></div><div class="o-heads o-c2"><span>Team A</span><span>Team B</span></div><div class="o-row o-c2"><div class="o-odd"><b class="o-epb">EP</b><span class="o-pr">1.85</span></div><div class="o-odd"><b class="o-epb">EP</b><span class="o-pr">1.85</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Winner</span><span class="o-chev">⌃</span></div><div class="o-heads o-c2"><span>Team A</span><span>Team B</span></div><div class="o-row o-c2"><div class="o-odd"><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Total</span><span class="o-chev">⌃</span></div><div class="o-heads o-c2"><span>Over</span><span>Under</span></div><div class="o-row o-c2"><div class="o-odd"><span class="o-ln">o 210.5</span><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-ln">u 210.5</span><span class="o-pr">2.09</span></div></div><div class="o-row o-c2"><div class="o-odd"><span class="o-ln">o 212.5</span><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-ln">u 212.5</span><span class="o-pr">2.09</span></div></div><div class="o-row o-c2"><div class="o-odd"><span class="o-ln">o 208.5</span><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-ln">u 208.5</span><span class="o-pr">2.09</span></div></div></div></div>
+  
+</div></div></div>
+<div class="o-card"><div class="o-cl">Handicap (Early Payout)</div><div class="o-cb">
+<div class="o-phone">
+  <div class="o-top">
+    <div class="o-logo">◔</div>
+    <div class="o-acct"><div>userid_4195641</div><div>⟳ 9,144.49 USD</div></div>
+  </div>
+  <div class="o-league"><span>‹ 🌏 <b>Demo Basketball League</b></span><span class="o-ib">⇄</span><span class="o-ib">▤</span></div>
+  <div class="o-tog"><div class="o-seg"><span class="o-on">▦</span><span>▥</span></div><span class="o-pin">✎</span></div>
+  <div class="o-hero">
+    <div class="o-team"><span class="o-crest o-ph">▭</span><div>Team A</div></div>
+    <div class="o-ko">Tomorrow 20:45</div>
+    <div class="o-team"><span class="o-crest o-ph">▭</span><div>Team B</div></div>
+  </div>
+  <div class="o-tabs"><span class="o-on">Main</span><span class="">Quarters</span><span class="">Halves</span><span class="">Totals</span><span class="">Players</span><span class="o-collapse">⌃</span></div>
+  <div class="o-mkts"><div class="o-mkt"><span class="o-mk o-mk-left" style="top:50%">7</span><div class="o-mh"><span class="o-mt">Handicap</span><span class="o-eptag">EP · 2UP<i>i</i></span><span class="o-chev">⌃</span></div><div class="o-heads o-c2"><span>Team A</span><span>Team B</span></div><div class="o-row o-c2"><div class="o-odd"><b class="o-epb">EP</b><span class="o-ln">-5.5</span><span class="o-pr">2.09</span></div><div class="o-odd"><b class="o-epb">EP</b><span class="o-ln">+5.5</span><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Handicap</span><span class="o-chev">⌃</span></div><div class="o-heads o-c2"><span>Team A</span><span>Team B</span></div><div class="o-row o-c2"><div class="o-odd"><span class="o-ln">-5.5</span><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-ln">+5.5</span><span class="o-pr">2.09</span></div></div><div class="o-row o-c2"><div class="o-odd"><span class="o-ln">-6.5</span><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-ln">+6.5</span><span class="o-pr">2.09</span></div></div><div class="o-row o-c2"><div class="o-odd"><span class="o-ln">-4.5</span><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-ln">+4.5</span><span class="o-pr">2.09</span></div></div></div><div class="o-mkt"><div class="o-mh"><span class="o-mt">Total</span><span class="o-chev">⌃</span></div><div class="o-heads o-c2"><span>Over</span><span>Under</span></div><div class="o-row o-c2"><div class="o-odd"><span class="o-ln">o 210.5</span><span class="o-pr">2.09</span></div><div class="o-odd"><span class="o-ln">u 210.5</span><span class="o-pr">2.09</span></div></div></div></div>
+  
+</div></div></div>
+</div>
+
+
+
+<h2 id="mb-rule">7. My Bets rules</h2>
+<div class="rule">
+  <p style="margin:0 0 10px">Red numbered markers correspond to the markers shown on the screens in section 8. Score, minute, dates and amounts are examples.</p>
+
+  <h3><span class="num">1</span>EP tag on the bet ticket <span style="color:var(--muted);font-size:13px;font-weight:400">(screen: 01 Open)</span></h3>
+  <ul>
+    <li>The EP tag is shown together with the Open status.</li>
+    <li>Reused as-is: Placed time, event info, Stake / Potential win, Ticket ID / Details.</li>
+    <li>The EP tag uses the same style as the Bet slip and is placed after the market (bet type) name, e.g. Match Result <span class="ep" style="font-size:11px;line-height:17px">EP · 2UP</span>.</li>
+  </ul>
+
+  <h3 style="margin-top:20px"><span class="num">2</span>EP triggered — pending confirmation, not paid out <span style="color:var(--muted);font-size:13px;font-weight:400">(screen: 02 EP triggered)</span></h3>
+  <ul>
+    <li>Triggered ≠ confirmed ≠ paid out.</li>
+    <li>The EP status is shown as a supplementary line below the EP tag in Selections: <code>Early payout triggered at 2 – 0 · 58′</code>.</li>
+    <li>Still shows Placed / Potential win; does not show Won, Settled or any credited amount.</li>
+  </ul>
+
+  <h3 style="margin-top:20px"><span class="num">3</span>Won — paid out early <span style="color:var(--muted);font-size:13px;font-weight:400">(screen: 03 Won)</span></h3>
+  <ul>
+    <li>Show Won only after the data confirms the early payout is completed.</li>
+    <li>Reuse Settled / Win/Loss; the match row is not clickable and LIVE is not shown.</li>
+    <li>Supplementary line: <code>Paid out early at 2 – 0 · 58′</code>.</li>
+    <li>An EP bet that is won through normal settlement must not be labelled as paid out early.</li>
+  </ul>
+
+  <h3 style="margin-top:20px"><span class="num">4</span>Bet details — Won <span style="color:var(--muted);font-size:13px;font-weight:400">(screen: 04 Bet Details)</span></h3>
+  <ul>
+    <li>Layout reused as-is: Title → Amounts → Selections → Match results → Bet info.</li>
+    <li>Selections adds an Early Payout row: <code>Paid out early at 2 – 0 · 58′</code>.</li>
+  </ul>
+</div>
+
+<h2 id="mb-screens">8. My Bets Screens</h2>
+<div class="o-grid">
+<div class="o-card"><div class="o-cl">01 Open｜Bet in progress</div><div class="o-cb"><div class="o-phone mb-phone"><div class="o-top"><div class="o-logo">◔</div><div class="o-acct"><div>userid_4195641</div><div>⟳ 9,144.49 USD</div></div></div><div class="mb-title"><span>‹</span><span>My Bets</span></div><div class="mb-ptabs"><span class="on">Bets</span><span>Statement</span></div><div class="mb-prod"><span>Sportsbook ⌄</span></div><div class="mb-chips"><span>Open</span><span>Cash out</span><span>Settled</span><span>Won</span><span>Lost</span><span>Cashed out</span><span>Void</span></div><div class="mb-list"><div class="mb-tk"><div class="mb-hd"><span>Single</span><span class="mb-st ">Open</span></div><div class="mb-time">Placed Jan 21, 2027, 20:00:12</div><div class="mb-sel"><span>Arsenal</span><span>1.95<small>DEC</small></span></div><div class="mb-mkt">Match Result <span class="ep">EP · 2UP</span><span class="o-mk o-mk-right" style="top:50%">1</span></div><div class="mb-ev">Arsenal - Liverpool ›<div class="mb-meta">Jan 21, 2027, 20:45</div></div><div class="mb-meta">⚽ English Premier League</div><div class="mb-amt"><div><span>Stake</span><b>50.00</b></div><div><span>Potential win</span><b>97.50</b></div></div><div class="o-ft mb-ft"><span>ID 586804781609010001 ⧉</span><span>Details ›</span></div></div></div></div></div></div>
+<div class="o-card"><div class="o-cl">02 EP triggered｜Pending confirmation, not paid out</div><div class="o-cb"><div class="o-phone mb-phone"><div class="o-top"><div class="o-logo">◔</div><div class="o-acct"><div>userid_4195641</div><div>⟳ 9,144.49 USD</div></div></div><div class="mb-title"><span>‹</span><span>My Bets</span></div><div class="mb-ptabs"><span class="on">Bets</span><span>Statement</span></div><div class="mb-prod"><span>Sportsbook ⌄</span></div><div class="mb-chips"><span>Open</span><span>Cash out</span><span>Settled</span><span>Won</span><span>Lost</span><span>Cashed out</span><span>Void</span></div><div class="mb-list"><div class="mb-tk"><div class="mb-hd"><span>Single</span><span class="mb-st ">Settling</span></div><div class="mb-time">Placed Jan 21, 2027, 20:00:12</div><div class="mb-sel"><span>Arsenal</span><span>1.95<small>DEC</small></span></div><div class="mb-mkt">Match Result <span class="ep">EP · 2UP</span></div><div class="mb-ev">Arsenal - Liverpool › <span class="mb-live">LIVE</span></div><div class="mb-meta">⚽ English Premier League</div><div class="mb-sup">Early payout triggered at 2 – 0 · 58′<span class="o-mk o-mk-right" style="top:50%">2</span></div><div class="mb-amt"><div><span>Stake</span><b>50.00</b></div><div><span>Potential win</span><b>97.50</b></div></div><div class="o-ft mb-ft"><span>ID 586804781609010001 ⧉</span><span>Details ›</span></div></div></div></div></div></div>
+<div class="o-card"><div class="o-cl">03 Won｜Paid out early</div><div class="o-cb"><div class="o-phone mb-phone"><div class="o-top"><div class="o-logo">◔</div><div class="o-acct"><div>userid_4195641</div><div>⟳ 9,144.49 USD</div></div></div><div class="mb-title"><span>‹</span><span>My Bets</span></div><div class="mb-ptabs"><span class="on">Bets</span><span>Statement</span></div><div class="mb-prod"><span>Sportsbook ⌄</span></div><div class="mb-chips"><span>Open</span><span>Cash out</span><span>Settled</span><span>Won</span><span>Lost</span><span>Cashed out</span><span>Void</span></div><div class="mb-list"><div class="mb-tk"><div class="mb-hd"><span>Single</span><span class="mb-st won">Won<span class="o-mk o-mk-right" style="top:50%">3</span></span></div><div class="mb-time">Settled Jan 21, 2027, 21:20</div><div class="mb-sel"><span>Arsenal</span><span>1.95<small>DEC</small></span></div><div class="mb-mkt">Match Result <span class="ep">EP · 2UP</span></div><div class="mb-ev">Arsenal - Liverpool<div class="mb-meta">Jan 21, 2027, 20:45</div></div><div class="mb-meta">⚽ English Premier League</div><div class="mb-sup">Paid out early at 2 – 0 · 58′</div><div class="mb-amt"><div><span>Stake</span><b>50.00</b></div><div><span>Win/Loss</span><b>+47.50</b></div></div><div class="o-ft mb-ft"><span>ID 586804781609010001 ⧉</span><span>Details ›</span></div></div></div></div></div></div>
+<div class="o-card"><div class="o-cl">04 Bet Details｜Won</div><div class="o-cb"><div class="o-phone mb-phone"><div class="o-top"><div class="o-logo">◔</div><div class="o-acct"><div>userid_4195641</div><div>⟳ 9,144.49 USD</div></div></div><div class="mb-title"><span>‹</span><span>Bet details</span></div><div class="mb-list"><div class="mb-tk"><div class="mb-hd"><span>Single</span><span class="mb-st won">Won</span></div><div class="mb-time" style="margin-bottom:0">Settled Jan 21, 2027, 21:20</div></div><div class="mb-sec"><h6>Amounts</h6><div class="mb-amt" style="border:0;margin:0;padding:0"><div><span>Stake</span><b>50.00</b></div><div><span>Win/Loss</span><b>+47.50</b></div></div></div><div class="mb-sec"><h6>Selections</h6><div class="mb-ev"><b>Arsenal - Liverpool</b></div><div class="mb-meta" style="margin-bottom:6px">⚽ English Premier League</div><dl class="mb-dl"><dt>Selection</dt><dd>Arsenal</dd><dt>Market</dt><dd>Match Result <span class="ep">EP · 2UP</span></dd><dt>Odds</dt><dd>1.95</dd><dt>Kick-off</dt><dd>Jan 21, 2027, 20:45</dd><dt>Status</dt><dd><span class="mb-st won">Won</span></dd><dt>Early Payout</dt><dd><span class="mb-sup" style="display:inline-block;margin:0">Paid out early at 2 – 0 · 58′<span class="o-mk o-mk-right" style="top:50%">4</span></span></dd></dl></div><div class="mb-sec"><h6>Match results<span>⌄</span></h6></div><div class="mb-sec"><h6>Bet info</h6><dl class="mb-dl"><dt>Ticket ID</dt><dd>586804781609010001</dd><dt>Placed</dt><dd>Jan 21, 2027, 20:00:12</dd><dt>Settled</dt><dd>Jan 21, 2027, 21:20</dd><dt>Odds type</dt><dd>Decimal</dd></dl></div></div></div></div></div>
+</div>
+
+
+<h2 id="mr-rule">9. Match results rules</h2>
+<div class="rule">
+  <p style="margin:0 0 10px">Red numbered markers correspond to the markers shown on the screens in section 10.</p>
+
+  <h3><span class="num">1</span>EP result table</h3>
+  <ul>
+    <li>The EP settlement score is shown using the existing Match results table format; no separate EP block is added.</li>
+    <li>Title: <code>{Bet type} · Early Payout · {N}UP</code>; Result: the score at the moment of early settlement.</li>
+  </ul>
+
+  <h3 style="margin-top:20px"><span class="num">2</span>Football <span style="color:var(--muted);font-size:13px;font-weight:400">(screen: Football｜Paid out early, final score differs)</span></h3>
+  <ul>
+    <li>Use a single-column result table, placed below Goal Sequence.</li>
+  </ul>
+
+  <h3 style="margin-top:20px"><span class="num">3</span>Basketball <span style="color:var(--muted);font-size:13px;font-weight:400">(screen: Basketball｜Paid out early)</span></h3>
+  <ul>
+    <li>Reuse the two-column Bet Type｜Result table.</li>
+  </ul>
+
+  <h3 style="margin-top:20px"><span class="num">4</span>Display condition</h3>
+  <ul>
+    <li>Shown only on bets that have been paid out early (settled).</li>
+    <li>The progress of a bet pending confirmation is shown by the supplementary line in My Bets (see <a href="#mb-rule">7</a>).</li>
+    <li>Not shown when EP is not triggered.</li>
+  </ul>
+
+  <h3 style="margin-top:20px"><span class="num">5</span>Goal Sequence <span style="color:var(--muted);font-size:13px;font-weight:400">(screen: Football)</span></h3>
+  <ul>
+    <li>Mark the goal that triggered the early payout with <code>[H]</code> / <code>[A]</code>; all other goals keep the existing H / A format. Marking method: <span class="mr-tbc">待確認</span></li>
+    <li>Whether the trigger score can be displayed, and whether the data is available: <span class="mr-tbc">待確認</span></li>
+  </ul>
+</div>
+
+<h2 id="mr-screens">10. Match results Screens</h2>
+<div class="o-grid">
+<div class="o-card"><div class="o-cl">Football｜Paid out early, final score differs</div><div class="o-cb"><div><div class="mr-panel"><div class="mr-head"><span>Match results</span><span>⌃</span></div><div class="mr-meta"><span>International Cup</span><span>Oct 29, 2026, 22:30</span></div><div class="mr-teams"><b>Team A</b><br>Team B</div><table class="mr-tb"><tr><th>First Half Score</th><th>Final Score</th><th>Status</th></tr><tr><td>1 - 0</td><td>2 - 2</td><td>Completed</td></tr></table><div style="position:relative"><span class="o-mk o-mk-right" style="top:50%">5</span><table class="mr-tb"><tr><th>Goal Sequence</th></tr><tr><td>H.[H].A.A.</td></tr></table></div><div style="position:relative"><span class="o-mk o-mk-left" style="top:50%">1</span><span class="o-mk o-mk-right" style="top:50%">2</span><table class="mr-tb"><tr><th>Match Result · Early Payout · 2UP</th></tr><tr><td>2 - 0</td></tr></table></div></div><div class="mr-cap">Final score 2 - 2; the EP result table shows 2 - 0, the score at the moment of early settlement. Goal Sequence marks the triggering second goal with [H].</div></div></div></div>
+<div class="o-card"><div class="o-cl">Basketball｜Paid out early</div><div class="o-cb"><div><div class="mr-panel"><div class="mr-head"><span>Match results</span><span>⌃</span></div><div class="mr-meta"><span>NBA</span><span>Oct 29, 2026, 22:30</span></div><div class="mr-teams"><b>Boston Celtics</b><br>Los Angeles Lakers</div><table class="mr-tb"><tr><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>OT</th><th>Final</th></tr><tr><td>25</td><td>22</td><td>30</td><td>28</td><td>-</td><td>105</td></tr><tr><td>20</td><td>27</td><td>31</td><td>30</td><td>-</td><td>108</td></tr></table><table class="mr-tb" style="margin-top:0;border-top:0"><tr><th>First Half</th><th>Second Half</th><th>Status</th></tr><tr><td>47</td><td>58</td><td rowspan="2" style="vertical-align:middle">Completed</td></tr><tr><td>47</td><td>61</td></tr></table><div style="position:relative;margin-top:14px"><span class="o-mk o-mk-left" style="top:50%">1</span><span class="o-mk o-mk-right" style="top:50%">3</span><table class="mr-tb"><colgroup><col style="width:70%"><col></colgroup><tr><th>Bet Type</th><th>Result</th></tr><tr><td>Winner · Early Payout · 19UP</td><td>71 - 51</td></tr></table></div></div><div class="mr-cap">Final score 105 - 108; the EP result table shows 71 - 51, the score at the moment of early settlement.</div></div></div></div>
+</div>
+
+</main>
+</body>
+</html>
